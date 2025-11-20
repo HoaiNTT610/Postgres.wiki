@@ -75,3 +75,30 @@ Pinning vs. Latching:
 
 Trong các hệ thống có tần suất truy cập cao, đặc biệt là vào các bảng nhỏ thường xuyên được truy cập (hot tables), Buffer Latch Contention (tranh chấp khóa độ trễ buffer) có thể trở thành điểm nghẽn hiệu suất đáng kể
 
+# **wal_buffers**
+
+wal_buffers là một vùng bộ nhớ dùng chung (shared memory) được dành riêng để lưu trữ bản ghi WAL (Write-Ahead Log) trước khi chúng được ghi xuống đĩa vật lý (vào các tệp WAL).
+
+**Write-Ahead Log (WAL)**
+- WAL là cơ chế đảm bảo tính nguyên tố (Atomicity) và bền vững (Durability) của cơ sở dữ liệu (theo tiêu chuẩn ACID). 
+- Mọi thay đổi dữ liệu (INSERT, UPDATE, DELETE, CREATE TABLE,...) phải được ghi lại vào tệp log trước khi thay đổi đó được áp dụng vào các khối dữ liệu thực tế (data pages) trong Shared Buffers và được ghi ra đĩa.
+- Vị trí: Các bản ghi WAL cuối cùng được lưu trữ trên đĩa trong thư mục pg_wal.
+
+**wal_buffers**
+- Thay vì ghi trực tiếp từng bản ghi WAL nhỏ ra đĩa (rất tốn kém I/O), 
+- PostgreSQL sẽ tập hợp (batch) các bản ghi WAL của nhiều giao dịch khác nhau vào wal_buffers.
+
+**Cơ chế hoạt động của wal_buffers**
+
+Quá trình chuyển đổi bản ghi WAL từ bộ nhớ ra đĩa là một quá trình được điều khiển chặt chẽ:
+
+Ghi vào Buffer: 
+- Khi một tiến trình backend thực hiện thay đổi dữ liệu, nó sẽ tạo ra một bản ghi WAL và ghi nó vào wal_buffers. 
+- Tiến trình này phải giữ một WALInsertLock (khóa chèn WAL) nhẹ để đảm bảo đồng bộ hóa.
+
+Kích hoạt Ghi xuống Đĩa (WAL Flush): Bản ghi WAL trong wal_buffers sẽ được buộc ghi (flush) xuống đĩa (hành động này bao gồm cả write và fsync) khi một trong các điều kiện sau xảy ra:
+- COMMIT Giao dịch: Khi một giao dịch được COMMIT, theo yêu cầu của tính bền vững (Durability), các bản ghi WAL của giao dịch đó phải được ghi xuống đĩa. (Trừ khi người dùng thiết lập synchronous_commit = off).
+- Buffer Đầy: wal_buffers sắp đầy (ví dụ: khoảng 1/3 kích thước).
+- Khoảng thời gian: Cứ sau mỗi wal_writer_delay (mặc định 200ms), tiến trình nền WAL Writer sẽ thức dậy và ghi bất kỳ bản ghi WAL nào có trong buffer ra đĩa.
+- Checkpoint: Trong quá trình Checkpoint, các bản ghi WAL cũng được buộc ghi.
+
