@@ -16,6 +16,15 @@ variable PGDATA: thư mục hiện tại của Database Cluster
 
 <img width="800" height="429" alt="image" src="https://github.com/user-attachments/assets/6d05e3d0-6d0d-47cc-b548-85f4229645a2" />
 
+When the file size of tables and indexes exceeds 1GB, PostgreSQL creates a new file named like relfilenode.1 and uses it. 
+- If the new file is filled up, PostgreSQL will create another new file named like relfilenode.2 and so on.
+
+<img width="635" height="84" alt="image" src="https://github.com/user-attachments/assets/b61c4c8f-86c0-4355-8d82-07028aab7f30" />
+
+each table has two associated files:
+- suffixed with ‘_fsm’: free space map
+- suffixed with ‘_vm’: visibility map
+
 
 
 
