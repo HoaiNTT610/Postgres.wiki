@@ -79,3 +79,4 @@ For example, in Figure 1.6(b):
 - This means that the target heap tuple is the 2nd tuple in the 7th page within the table
 - so PostgreSQL can read the desired heap tuple without unnecessary scanning in the pages.
 
+# **MVCC (Multi-Version Concurrency Control)**
