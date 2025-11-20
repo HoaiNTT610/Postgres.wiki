@@ -62,3 +62,16 @@ Thay vào đó, nó sẽ kiểm tra Free List (Danh sách Buffer trống) trư�
 **Free List là một danh sách liên kết (linked list) chứa tất cả các buffer hiện đang không chứa dữ liệu hợp lệ hoặc đã được làm sạch và sẵn sàng để tái sử dụng.**
 - Tiến trình đầu tiên sẽ cố gắng lấy một buffer từ Free List. Đây là cách nhanh nhất để có được một buffer mới.
 - Nếu Free List trống, tiến trình mới bắt đầu sử dụng thuật toán Clock Sweep để tìm kiếm một buffer "nạn nhân" có thể thay thế (Usage Count = 0 và không bị ghim).
+
+## **Latching**
+
+Latch là một cơ chế khóa nhẹ (lightweight lock) được sử dụng để bảo vệ cấu trúc dữ liệu (metadata) của buffer (ví dụ: Buffer Descriptor) khỏi bị truy cập đồng thời.
+
+Khi một tiến trình cần đọc hoặc thay đổi các trường metadata của Buffer Descriptor (như Usage Count, Dirty Flag, hay Buffer Tag), nó phải giữ Buffer Latch tương ứng.
+
+Pinning vs. Latching:
+- Pinning: Bảo vệ nội dung dữ liệu (data content) của khối 8KB bên trong buffer khỏi bị thay thế (eviction) hoặc thay đổi bởi các tiến trình khác.
+- Latching: Bảo vệ siêu dữ liệu (metadata) của buffer khỏi bị sửa đổi đồng thời.
+
+Trong các hệ thống có tần suất truy cập cao, đặc biệt là vào các bảng nhỏ thường xuyên được truy cập (hot tables), Buffer Latch Contention (tranh chấp khóa độ trễ buffer) có thể trở thành điểm nghẽn hiệu suất đáng kể
+
