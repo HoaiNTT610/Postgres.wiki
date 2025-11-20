@@ -37,4 +37,13 @@ PostgreSQL comes with two default tablespaces:
  - The pg_default tablespace is where PostgreSQL stores all database objects (tables, indexes, sequences, etc.) unless you explicitly specify a different tablespace.
 - The pg_global tablespace stores shared system catalogs that are global to all databases within a single PostgreSQL instance.
 
+**Layout of a Heap Table File**
+
+Inside a data file (heap table, index, free space map, and visibility map), it is divided into pages (or blocks)
+- fixed length of a page: default 8192 bytes (8 KB)
+- The pages are numbered sequentially from 0, and these numbers are called block numbers. 
+- If the file is full, PostgreSQL adds a new empty page to the end of the file to increase the file size.
+
+<img width="815" height="359" alt="image" src="https://github.com/user-attachments/assets/7678cf0f-a81a-4353-9bfc-6a983ab153cc" />
+
 
