@@ -25,6 +25,16 @@ each table has two associated files:
 - suffixed with ‘_fsm’: free space map
 - suffixed with ‘_vm’: visibility map
 
+**Tablespaces**
 
+A tablespace is an additional data area outside the base directory
+
+<img width="721" height="412" alt="image" src="https://github.com/user-attachments/assets/50ae4613-6de4-48b5-bc6a-cc4ea7cb50ab" />
+
+A tablespace is a disk location where the physical data files of database objects (tables, indexes, sequences, etc.) are stored
+
+PostgreSQL comes with two default tablespaces:
+ - The pg_default tablespace is where PostgreSQL stores all database objects (tables, indexes, sequences, etc.) unless you explicitly specify a different tablespace.
+- The pg_global tablespace stores shared system catalogs that are global to all databases within a single PostgreSQL instance.
 
 
