@@ -80,3 +80,49 @@ For example, in Figure 1.6(b):
 - so PostgreSQL can read the desired heap tuple without unnecessary scanning in the pages.
 
 # **MVCC (Multi-Version Concurrency Control)**
+
+**Row Versions:**
+ 
+Mỗi hàng trong bảng PostgreSQL đều được bổ sung hai trường hệ thống ẩn quan trọng:
+- xmin (Transaction ID of Creator): ID của giao dịch đã tạo (INSERT) phiên bản hàng này.
+- xmax (Transaction ID of Deleter): ID của giao dịch đã xóa (DELETE) hoặc cập nhật (UPDATE) phiên bản hàng này.
+
+**Tính Hiển thị (Visibility):**
+
+**Tầm quan trọng của VACUUM** 
+- Hệ thống MVCC tạo ra các phiên bản hàng cũ, đã chết (dead tuples). 
+- Các dead tuples này không còn hiển thị với bất kỳ giao dịch nào nhưng vẫn chiếm dung lượng trên đĩa.
+- Nếu không được dọn dẹp, các dead tuples sẽ dẫn đến phình to (bloat) của bảng và chỉ mục, làm giảm hiệu suất.
+
+Tiến trình VACUUM (thường được thực hiện tự động bởi Autovacuum) có trách nhiệm:
+- Xác định các dead tuples.
+- Đánh dấu không gian mà chúng chiếm dụng là có thể tái sử dụng.
+- Trong trường hợp VACUUM FULL, nó có thể thu hồi không gian đó về hệ điều hành.
+- Ngăn ngừa Wraparound
+
+## **Isolation Levels và MVCC**
+
+## **Quản lý ID Giao dịch (Transaction ID - XID)**
+
+MVCC phụ thuộc vào việc so sánh các ID giao dịch (xmin, xmax) để xác định tính hiển thị. 
+- Tuy nhiên, XID chỉ là một số nguyên 32-bit (hoặc 64-bit trong các phiên bản mới hơn cho các mục đích mở rộng), có nghĩa là nó sẽ vòng lặp lại (wraparound) sau khoảng 4 tỷ giao dịch.
+
+A. Vấn đề WraparoundKhi 
+- XID quay lại 0, các giao dịch cũ hơn (với XID lớn hơn) sẽ bị hệ thống hiểu nhầm là các giao dịch mới hơn, dẫn đến các phiên bản hàng cũ bỗng nhiên trở thành không hiển thị (hoặc hiển thị không đúng), gây ra lỗi nghiêm trọng.
+
+B. Cơ chế Chống Wraparound (VACUUM FREEZE)MVCC và Độ tuổi XID: 
+- PostgreSQL không chỉ so sánh XID mà còn tính toán tuổi (age) của XID.
+
+VACUUM FREEZE: 
+- Khi một phiên bản hàng được tạo ra đã rất lâu (quá ngưỡng được định nghĩa bởi autovacuum_freeze_max_age), tiến trình VACUUM sẽ thực hiện FREEZE đối với hàng đó.
+
+FREEZE: 
+- Hàng đó được gán một XID đặc biệt (thường là 2, ID của giao dịch bootstrapping) mà hệ thống coi là "đã commit vĩnh viễn".
+- Tác dụng: Hàng này sẽ luôn hiển thị với mọi giao dịch mới trong tương lai, bất kể ID giao dịch có bị vòng lặp lại hay không.
+
+## **Bảng pg_clog (Commit Log)**
+- Để xác định xem một phiên bản hàng có hiển thị hay không (xmin, xmax), PostgreSQL sử dụng một cấu trúc dữ liệu dùng chung khác (còn gọi là Commit Log hoặc pg_clog).
+- Mục đích: Lưu trữ trạng thái của mỗi XID (ví dụ: đã commit, đang chạy, bị hủy).
+- Hoạt động: Khi một giao dịch cần kiểm tra tính hiển thị của một hàng, nó tra cứu trạng thái của $\text{xmin}$ và $\text{xmax}$ trong pg_clog để biết liệu các giao dịch đó có thành công hay không.
+
+
