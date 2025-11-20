@@ -46,4 +46,6 @@ Inside a data file (heap table, index, free space map, and visibility map), it i
 
 <img width="815" height="359" alt="image" src="https://github.com/user-attachments/assets/7678cf0f-a81a-4353-9bfc-6a983ab153cc" />
 
+**Writing and Reading Tuples**
 
+**Writing Heap Tuples**
