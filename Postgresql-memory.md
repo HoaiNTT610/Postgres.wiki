@@ -24,3 +24,21 @@ Shared buffers có kích thước cố định.
 Khi một khối dữ liệu trong Shared buffers được sửa đổi (ví dụ: qua lệnh UPDATE hoặc INSERT), khối đó được đánh dấu là "dirty".
 - Các tiến trình writer chạy nền (bgwriter và checkpointer) có trách nhiệm định kỳ ghi các khối "dirty" này xuống đĩa để đảm bảo tính bền vững của dữ liệu và giải phóng không gian trong Shared buffers.
 
+**Thuật toán Quản lý Buffer: Clock Sweep**
+
+Mỗi khối (buffer) trong Shared buffers được liên kết với một biến cờ (flag) gọi là Usage Count
+
+Khi cần một buffer trống: Tiến trình tìm kiếm sẽ bắt đầu quét vòng qua tất cả các buffer.
+- Nếu một buffer có Usage Count > 0: Điều này có nghĩa là buffer đó đã được sử dụng gần đây. Tiến trình sẽ giảm Usage Count xuống 1 và tiếp tục quét sang buffer tiếp theo. 
+- Nếu một buffer có Usage Count = 0: Buffer này được coi là ứng cử viên tốt nhất để thay thế (evict).
+
+Buffer "Dirty" (Bẩn): 
+- Nếu buffer có Usage Count = 0 nhưng nó đã bị sửa đổi (dirty), tiến trình không thể ngay lập tức sử dụng nó. 
+- Thay vào đó, nó sẽ yêu cầu một tiến trình ghi nền (bgwriter) ghi khối đó ra đĩa, sau đó tiến trình đó sẽ tiếp tục tìm kiếm một buffer khác.
+
+**Usage Count tăng trong trường hợp sau:**
+- Lần tải đầu tiên: Khi một khối dữ liệu được tải vào Shared buffers lần đầu tiên (từ đĩa), Usage Count của nó được đặt thành 1.
+- Truy cập lại (Buffer Hit): Khi một tiến trình backend truy cập một khối dữ liệu đã có trong Shared buffers (Buffer Hit), Usage Count của buffer đó sẽ được tăng lên 1 (nếu nó chưa đạt mức tối đa). Việc này đánh dấu buffer là "được sử dụng thường xuyên" và khó bị loại bỏ hơn.
+
+<img width="707" height="228" alt="image" src="https://github.com/user-attachments/assets/97de65d3-0e9b-418f-bdff-81eb32d56d4d" />
+
