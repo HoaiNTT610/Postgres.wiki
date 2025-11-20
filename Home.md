@@ -10,4 +10,12 @@ Find database oid: SELECT datname, oid FROM pg_database WHERE datname = 'sampled
 
 Find table oid: SELECT relname, oid FROM pg_class WHERE relname = 'sampletbl'
 
+**Physical Structure of Database Cluster**
+
+variable PGDATA: thư mục hiện tại của Database Cluster
+
+<img width="800" height="429" alt="image" src="https://github.com/user-attachments/assets/6d05e3d0-6d0d-47cc-b548-85f4229645a2" />
+
+
+
 
