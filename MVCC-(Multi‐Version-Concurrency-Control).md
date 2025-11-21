@@ -17,6 +17,21 @@ Khi cập nhật (UPDATE):
 - đánh dấu phiên bản cũ thành “dead” (chết) 
 - phiên bản cũ còn tồn tại cho tới khi dọn dẹp (VACUUM) thực hiện. 
 
+Giả sử transaction A tạo ra row
+
+<img width="728" height="95" alt="image" src="https://github.com/user-attachments/assets/9b360ba8-6580-4dae-ba97-9e2490db41b4" />
+
+Transaction B cập nhật row (UPDATE)
+
+BEGIN;  -- Transaction B, XID = 2
+
+UPDATE account SET balance = 150 WHERE id = 1;
+
+COMMIT;
+
+<img width="738" height="268" alt="image" src="https://github.com/user-attachments/assets/7c11f7cf-baee-42b1-a305-e30f6694872a" />
+
+
 ## **Snapshot và hiển thị dữ liệu**
 
 Giao dịch bắt đầu sẽ nhìn vào một “snapshot” (ảnh chụp) của dữ liệu tại thời điểm đó và chỉ thấy các phiên bản hàng mà hợp lệ với snapshot đó. 
