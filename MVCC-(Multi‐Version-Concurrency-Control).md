@@ -222,11 +222,19 @@ Về mặt ý nghĩa: nếu page có trong FM thì All-Frozen bit trong VM cũng
 - Bởi vì : Cập nhật VM và FM diễn ra độc lập
 
 ### **MultiXact (Multi-transaction IDs)** 
-— khi nhiều tx lock cùng row
-- Khi nhiều transaction cùng giữ lock trên cùng một row (ví dụ share locks), PostgreSQL tạo một MultiXact ID; 
-- thay vì ghi một XID đơn vào xmax, nó ghi MultiXact ID. 
-- Cấu trúc MultiXact lưu danh sách tất cả XID kèm loại lock. 
-- Cần chú ý: multi-xact có thể gây bloat riêng (multixact member files) và cũng cần VACUUM để dọn dẹp
+
+**Tại sao PostgreSQL cần MultiXact?**
+
+Một ví dụ minh họa:
+- Transaction A thực hiện SELECT ... FOR SHARE trên một row.
+- Transaction B cũng thực hiện SELECT ... FOR SHARE trên cùng row.
+- Cả hai transaction này đều giữ shared locks trên row đó. 
+- PostgreSQL không thể chỉ gán 1 XID duy nhất cho row được, vì hiện tại có nhiều transaction liên quan.
+- Đây là lúc MultiXact phát huy tác dụng: nó tạo một MultiXactID gộp tất cả các XID đang giữ khóa trên row đó.
+
+MultiXact trong PostgreSQL được lưu trữ trong 2 cấu trúc dữ liệu chính:
+- MultiXactMembers: danh sách các transaction IDs tham gia trong một MultiXactID.
+- pg_multixact: hệ thống lưu trữ thông tin MultiXactID.
 
 
 ### **Old Snapshot Threshold**
@@ -407,3 +415,33 @@ Nếu hàng đó đang bị khóa bởi một giao dịch khác, PostgreSQL sẽ
 Tóm lại:
 - khóa cấp hàng (như FOR UPDATE) 
 - hoặc cấp độ cô lập cao hơn (SERIALIZABLE) là cần thiết để xử lý các xung đột GHI-GHI và ngăn chặn Lost Update.
+
+### **SELECT ... FOR SHARE**
+
+dùng để đọc dữ liệu đồng thời nhưng đồng thời khóa row cho các transaction khác.
+
+Nó cho phép nhiều transaction đọc row cùng lúc nhưng ngăn các transaction khác thực hiện UPDATE/DELETE trên row đó cho đến khi transaction hiện tại commit/rollback
+
+<img width="471" height="233" alt="image" src="https://github.com/user-attachments/assets/3d97ae2d-1996-42f5-92c3-fd1e18fd3344" />
+
+Bước 1: Transaction A giữ shared lock
+
+<img width="386" height="110" alt="image" src="https://github.com/user-attachments/assets/6f87b58b-3c90-414f-94ec-282cada28dda" />
+
+Transaction A có thể đọc dữ liệu nhưng không thể update người khác khi còn active.
+
+Bước 2: Transaction B cũng giữ shared lock
+
+<img width="406" height="109" alt="image" src="https://github.com/user-attachments/assets/0b7b07b0-558a-4ae7-a270-0ca2d3ea3f47" />
+
+Cả A và B cùng giữ shared lock, không cản trở nhau.
+
+PostgreSQL tạo MultiXactID đại diện cho cả 2 transaction trên row này.
+
+Bước 3: Transaction C muốn update row
+
+<img width="493" height="111" alt="image" src="https://github.com/user-attachments/assets/6e71dd97-235d-41c0-8a13-16f06e79c632" />
+
+Exclusive lock của C bị chặn vì row đang được MultiXact giữ khóa share.
+
+
