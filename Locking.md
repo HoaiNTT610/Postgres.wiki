@@ -2,6 +2,24 @@ Object Level Locks
 
 Row Level Locks
 
+**SELECT ... FOR UPDATE**
+
+table products với số lượng tồn kho:
+
+<img width="215" height="63" alt="image" src="https://github.com/user-attachments/assets/6bcad162-8823-44a4-85e3-9dd593952205" />
+
+Kịch bản 1: Không có Khóa (SELECT thông thường)
+
+<img width="711" height="598" alt="image" src="https://github.com/user-attachments/assets/0d53a505-a8ca-4fed-9688-5ed41c8e810b" />
+
+Cả hai khách hàng đều mua thành công, nhưng tồn kho cuối cùng là 4, trong khi thực tế đã bán 2 sản phẩm. Tồn kho đúng phải là 3
+
+Kịch bản 2: Sử dụng SELECT ... FOR UPDATE
+
+<img width="709" height="645" alt="image" src="https://github.com/user-attachments/assets/c835384d-f484-44f3-b546-e39e5a268693" />
+
+Cả hai khách hàng đều mua thành công, và tồn kho cuối cùng là 3, đảm bảo tính toàn vẹn dữ liệu (Data Integrity) và tránh tình trạng bán vượt quá số lượng thực tế
+
 # **MVCC (Multi-Version Concurrency Control)**
 
 MVCC là một phương pháp điều khiển đồng thời (concurrency control) đa-phiên bản: 
