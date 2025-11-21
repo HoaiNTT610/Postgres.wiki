@@ -10,9 +10,11 @@ MVCC là một phương pháp điều khiển đồng thời (concurrency contro
 
 **Cách hoạt động trong PostgreSQL**
 
-**Transaction IDs (XID) và thông tin phiên bản**
-- Mỗi giao dịch trong PostgreSQL được gán một Transaction ID (XID). 
-- Mỗi hàng (tuple) có các trường metadata như xmin (Transaction ID (XID) tạo ra hàng đó) và xmax (Transaction ID “xoá” hoặc biến đổi hàng đó)
+Mỗi giao dịch trong PostgreSQL được gán một Transaction ID (XID). 
+
+Mỗi hàng (tuple) có các trường metadata:
+- xmin: Transaction ID (XID) tạo ra hàng đó
+- xmax: Transaction ID “xoá” hoặc biến đổi hàng đó
 
 Khi cập nhật (UPDATE):
 - PostgreSQL không ghi đè trực tiếp phiên bản cũ mà tạo một phiên bản mới (tuple mới) 
