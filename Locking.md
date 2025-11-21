@@ -182,7 +182,7 @@ PostgreSQL dùng SSI:
 - Cơ chế này dùng predicate locks/SSI manager để detec
 
 
-1. Transaction ID Wraparound & Freeze Mechanics
+**1. Transaction ID Wraparound & Freeze Mechanics**
 
 All-Frozen Bit
 - Bit này trong visibility map đánh dấu page mà tất cả các tuple đã được freeze.
