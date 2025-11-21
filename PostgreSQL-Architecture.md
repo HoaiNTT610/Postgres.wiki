@@ -102,6 +102,7 @@ UPDATE thực chất là INSERT + DELETE (MVCC) → cũng sử dụng WAL.
 WAL xuất hiện: giống INSERT, nhưng record chứa thông tin old + new tuple.
 
 **DELETE**
+
 1.Client gửi DELETE.
 
 2.PostgreSQL:
