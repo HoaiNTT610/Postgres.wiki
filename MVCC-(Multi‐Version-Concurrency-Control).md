@@ -150,7 +150,7 @@ Hint bits:
 
 Visibility Map (VM) lưu 2 bit cho mỗi page: all-visible và all-frozen. 
 
-All-Frozen Bit
+**All-Frozen Bit**
 - Bit này trong visibility map đánh dấu page mà tất cả các tuple đã được freeze.
 - Freeze là quá trình convert các XID cũ sang FrozenXID để tránh transaction ID wraparound.
 
@@ -158,14 +158,11 @@ Lợi ích:
 - Autovacuum có thể skip page này.
 - Giảm overhead khi scan table.
 
-All-Visible Bit
+**All-Visible Bit**
 - Bit này trong visibility map đánh dấu page mà tất cả tuple đều visible với tất cả transaction hiện tại.
 
 Lợi ích:
 - Sequential scan có thể bỏ qua kiểm tra visibility của tuple → tăng tốc scan.
-
-**Index-only scans + VM**
-- Index-only scan chỉ cần đọc index để lấy dữ liệu, không cần đọc heap nếu biết tất cả tuple đã visible.
 
 VM cho biết page nào “all-visible”, giúp scan index-only:
 - Nếu bit all-visible = 1, PostgreSQL không cần fetch heap page.
@@ -181,7 +178,7 @@ ANALYZE:
 - Có thể dùng VM để chỉ scan page có dữ liệu mới → tiết kiệm thời gian.
 - VM giúp tăng hiệu năng đáng kể cho maintenance operations.
 
-**Hint bits + VM = tối ưu lớn**
+**Hint bits + VM**
 
 Hint bits: nằm trong heap page, đánh dấu tuple đã visible cho tất cả các transaction cũ → giảm kiểm tra visibility.
 
@@ -203,22 +200,33 @@ Freeze:
 - Nếu không làm kịp, XID sẽ “wrap around” (vòng) và gây mất dữ liệu/consistency. 
 - Bạn có thể kiểm tra age(relfrozenxid) trong pg_class để xem mức độ gần wraparound
 
+### **Freeze Map (FM)**
+
+- Page nào đã “frozen” hoàn toàn thì được đánh dấu
+- giúp VACUUM skip page mà không cần đọc heap
+
+**Tại sao đã có FM nhưng vẫn có All-Frozen bit trong VM như nào**
+
+All-Frozen bit trong VM tồn tại để VACUUM check nhanh mà không cần truy FM hoặc heap.
+
+Cụ thể:
+
+VACUUM đọc VM → xem All-Frozen bit.
+- Nếu 1 → toàn bộ page đã frozen → skip page.
+- Nếu 0 → cần đọc heap page để freeze các tuple → có thể cập nhật FM sau khi freeze xong.
+
+Như vậy, VM All-Frozen bit giúp VACUUM giảm I/O, còn FM là cơ chế chính để quản lý trạng thái freeze lâu dài.
+
+Về mặt ý nghĩa: nếu page có trong FM thì All-Frozen bit trong VM cũng bằng 1
+- Tuy nhiên: FM và VM All-Frozen bit không luôn đồng bộ 100% 
+- Bởi vì : Cập nhật VM và FM diễn ra độc lập
+
 ### **MultiXact (Multi-transaction IDs)** 
 — khi nhiều tx lock cùng row
 - Khi nhiều transaction cùng giữ lock trên cùng một row (ví dụ share locks), PostgreSQL tạo một MultiXact ID; 
 - thay vì ghi một XID đơn vào xmax, nó ghi MultiXact ID. 
 - Cấu trúc MultiXact lưu danh sách tất cả XID kèm loại lock. 
 - Cần chú ý: multi-xact có thể gây bloat riêng (multixact member files) và cũng cần VACUUM để dọn dẹp
-
-### **Freeze Map (FM)**
-
-Ít người biết hơn visibility map.
-
-Page nào đã “frozen” hoàn toàn thì được đánh dấu
-
-Giảm chi phí VACUUM về sau
-
-giúp VACUUM skip page mà không cần đọc heap
 
 
 ### **Old Snapshot Threshold**
