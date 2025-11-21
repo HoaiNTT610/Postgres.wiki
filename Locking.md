@@ -643,4 +643,5 @@ Standby query có thể bị conflicts
 
 Snapshot age → quyết định dead tuple visibility
 
-<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/ad7c4d6f-d59f-427e-857d-2533312b5b13" />
+<img width="1013" height="678" alt="image" src="https://github.com/user-attachments/assets/45816f99-2e98-4206-a6b4-8f2b35f4ea6b" />
+
