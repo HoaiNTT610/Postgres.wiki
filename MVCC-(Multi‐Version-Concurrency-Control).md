@@ -265,100 +265,21 @@ pg_serial — dùng cho SSI
 
 Đây là phần MVCC deepest-level vì nó là “layer dưới hint bits”.
 
-### **Subtransactions và abort/cascade logic**
-
-MVCC phải reasnol vì subtrans rất phức tạp.
-
-Khi dùng savepoint
-
-Subtrans có XID riêng
-
-Visibility xuyên subtrans/cascade
-
-Errors khi subtrans overflow (too many subtransactions)
-
-9. MultiXactId (share locks / key share)
-
-Postgres không dùng XID cho row-locks kiểu “shared lock”.
-
-MultiXact = (một tập XID)
-
-xmax có thể là multi-xact
-
-locking conflicts trong UPDATE/DELETE
-
-vacuum multi-xacts
-
-autovacuum cutoff liên quan MXID
-
-Nếu không hiểu multi-xact → rất khó debug deadlock/write conflicts.
-
-10. WAL interactions with MVCC
-
-MVCC không thể tách rời WAL:
-
-WAL logging tuple insert/update/delete
-
-Full page write & hint bits
-
-FPW không log hint bits
-
-How WAL ensures MVCC correctness
-
-WAL replay và tuple visibility trong recovery mode (hot standby)
-
-11. HOT pruning vs VACUUM pruning
-
-Khác nhau cực quan trọng nhưng 99% tài liệu không nói rõ:
-
-Pruning chỉ xảy ra khi page được đọc
-
-VACUUM chỉ reclaim chứ không prune HOT chain
-
-VACUUM có thể bỏ qua page nếu bit all-visible = 1
-
-HOT-pruning tạo nhiều anomaly thú vị về fragmentation
-
-### **Dead tuple recycling (Free Space Map – FSM)**
-
-PostgreSQL không reuse tuple space trực tiếp, mà:
-
-Tách biệt FSM
-
-update/insert chọn page phù hợp từ FSM
-
-Vì sao VACUUM + FSM giúp giảm bloat
-
-Not MVCC theo định nghĩa hẹp, nhưng liên quan trực tiếp đến versioning.
+### **Free Space Map – FSM**
 
 ### **Index Tuple Visibility Rules**
 
-Concept quan trọng nhưng ít người biết.
+Heap tuple: nơi lưu dữ liệu thực tế của row.
 
-Index entries luôn trỏ vào heap tuple head
+Index tuple: chỉ là một “pointer” đến heap tuple (tức là ctid) + key value.
 
-Tuple có thể dead nhưng index entry vẫn tồn tại
+Khi một row bị UPDATE hoặc DELETE, heap tuple trở thành dead tuple.
+- Tuy nhiên, index tuple không bị xóa ngay lập tức.
+- Kết quả: index vẫn chứa entry trỏ đến dead heap tuple → cần index VACUUM để cleanup.
 
-VACUUM phải cleanup index bằng index vacuum
-
-Index-only scan phụ thuộc VM
-
-Index bloat liên quan MVCC dead versions
-
-### **Transaction Snapshots Internals**
-
-Snapshot có các thành phần:
-
-xmin, xmax
-
-xip array (danh sách active XIDs)
-
-subxip array
-
-epoch + XID wraparound logic
-
-Special snapshots: historic snapshots (MVCC timetravel)
-
+PostgreSQL có :
+- heap VACUUM: dọn dead tuple trong heap 
+- index VACUUM: dọn index entries trỏ đến dead tuple
 
 <img width="1013" height="678" alt="image" src="https://github.com/user-attachments/assets/45816f99-2e98-4206-a6b4-8f2b35f4ea6b" />
 
