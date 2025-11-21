@@ -706,6 +706,7 @@ Snapshot age → quyết định dead tuple visibility
 
 Default PostgreSQL sử dụng MVCC
 - PostgreSQL luôn dùng MVCC để quản lý concurrency.
+- Nghĩa là: Default sẽ không sử dụng Lock
 
 Nhờ MVCC:
 - Readers không block writers
