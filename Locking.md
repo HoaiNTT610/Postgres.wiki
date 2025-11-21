@@ -181,37 +181,79 @@ PostgreSQL dùng SSI:
 - và chủ động abort một transaction để bảo đảm tính serializable. 
 - Cơ chế này dùng predicate locks/SSI manager để detec
 
-## **HOÀN CHỈNH KIẾN THỨC MVCC TRONG POSTGRESQL**
 
 1. Transaction ID Wraparound & Freeze Mechanics
 
-🔥 Chủ đề cực quan trọng, liên quan trực tiếp MVCC.
+All-Frozen Bit
+- Bit này trong visibility map đánh dấu page mà tất cả các tuple đã được freeze.
+- Freeze là quá trình convert các XID cũ sang FrozenXID để tránh transaction ID wraparound.
 
-XID là 32-bit → sẽ overflow (wraparound) sau ~4 tỷ transactions
+Lợi ích:
+- Autovacuum có thể skip page này.
+- Giảm overhead khi scan table.
 
-Mỗi tuple có xmin/xmax là 32-bit → cần “freeze” để an toàn
+All-Visible Bit
+- Bit này trong visibility map đánh dấu page mà tất cả tuple đều visible với tất cả transaction hiện tại.
 
-Freeze map, visibility map, all-frozen/all-visible bits
+Lợi ích:
+- Sequential scan có thể bỏ qua kiểm tra visibility của tuple → tăng tốc scan.
 
-VACUUM FREEZE thuật toán
 
-Anti-wraparound VACUUM (autovacuum với bậc ưu tiên cao)
+**2. Visibility Map (VM)**
 
-=> Đây là phần nhiều hệ thống không biết nhưng lại gây database corruption nếu bỏ qua.
+VM là một cấu trúc dữ liệu giúp PostgreSQL biết page nào trong table là “tất cả các tuple đều visible” hoặc “tất cả các tuple đã frozen”, mà không cần phải đọc cả heap page.
 
-2. Visibility Map (VM)
+Mỗi page của table có 2 bits trong VM:
 
-MVCC optimization cực mạnh, liên quan đến index-only scans.
+all-visible bit
 
-Mỗi page có 2 bits: all-visible, all-frozen
+Bật khi tất cả các tuple trong page đều visible cho tất cả các transaction.
 
-Index-only scan dùng VM để skip đọc heap
+Mục đích: index-only scan có thể skip đọc heap page.
 
-VACUUM và ANALYZE dựa vào VM
+all-frozen bit
 
-Hint bits + VM = giảm truy cập heap rất lớn
+Bật khi tất cả tuple trong page đã frozen, tức là tuple đã được vacuum/freeze.
 
-Các race conditions quanh bit setting không WAL-logged
+Mục đích: giúp VACUUM tránh phải scan page nếu đã frozen.
+
+VM được lưu ngoài heap, trên disk dưới dạng bản đồ bitmap, mỗi bit tương ứng một heap page.
+
+Index-only scans + VM
+
+Index-only scan chỉ cần đọc index để lấy dữ liệu, không cần đọc heap nếu biết tất cả tuple đã visible.
+
+VM cho biết page nào “all-visible”, giúp scan index-only:
+
+Nếu bit all-visible = 1, PostgreSQL không cần fetch heap page.
+
+Nếu bit = 0, phải đọc heap để kiểm tra visibility (tại transaction snapshot hiện tại).
+
+VACUUM và ANALYZE sử dụng VM
+
+VACUUM:
+
+Nếu all-visible = 1 → page không có tuple chết → skip.
+
+Nếu all-frozen = 1 → page không cần freeze nữa → skip.
+
+ANALYZE:
+
+Có thể dùng VM để chỉ scan page có dữ liệu mới → tiết kiệm thời gian.
+
+VM giúp tăng hiệu năng đáng kể cho maintenance operations.
+
+Hint bits + VM = tối ưu lớn
+
+Hint bits: nằm trong heap page, đánh dấu tuple đã visible cho tất cả các transaction cũ → giảm kiểm tra visibility.
+
+Kết hợp VM + hint bits:
+
+VM = tất cả các page đều visible → index-only scan skip heap.
+
+Hint bits giúp xác nhận từng tuple visible nhanh mà không phải WAL.
+
+
 
 3. Freeze Map (FM)
 
