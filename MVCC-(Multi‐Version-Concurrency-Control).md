@@ -1,42 +1,3 @@
-Object Level Locks
-
-Row Level Locks
-
-# **SELECT ... FOR UPDATE**
-
-table products với số lượng tồn kho:
-
-<img width="215" height="63" alt="image" src="https://github.com/user-attachments/assets/6bcad162-8823-44a4-85e3-9dd593952205" />
-
-Kịch bản 1: Không có Khóa (SELECT thông thường)
-
-<img width="711" height="598" alt="image" src="https://github.com/user-attachments/assets/0d53a505-a8ca-4fed-9688-5ed41c8e810b" />
-
-Cả hai khách hàng đều mua thành công, nhưng tồn kho cuối cùng là 4, trong khi thực tế đã bán 2 sản phẩm. Tồn kho đúng phải là 3
-
-Kịch bản 2: Sử dụng SELECT ... FOR UPDATE
-
-<img width="709" height="645" alt="image" src="https://github.com/user-attachments/assets/c835384d-f484-44f3-b546-e39e5a268693" />
-
-Cả hai khách hàng đều mua thành công, và tồn kho cuối cùng là 3, đảm bảo tính toàn vẹn dữ liệu (Data Integrity) và tránh tình trạng bán vượt quá số lượng thực tế
-
-# **Skipping Locked Rows**
-
-Đối với một số tác vụ xử lý hàng đợi (queue processing) hoặc xử lý hàng loạt, bạn có thể muốn xử lý các hàng chưa bị khóa và bỏ qua các hàng hiện đang được xử lý bởi giao dịch khác
-
-SELECT * FROM job_queue
-WHERE status = 'pending'
-ORDER BY priority DESC
-FOR UPDATE SKIP LOCKED
-LIMIT 1;
-
-Lệnh này sẽ chọn hàng đầu tiên có trạng thái pending.
-
-Nếu hàng đó đang bị khóa bởi một giao dịch khác, PostgreSQL sẽ bỏ qua nó thay vì chờ (blocked).
-
-Điều này rất hữu ích trong kiến trúc Microservices hoặc Workers đa luồng, nơi nhiều tiến trình muốn lấy các công việc khác nhau từ cùng một hàng đợi mà không bị chặn lẫn nhau.
-
-
 # **MVCC (Multi-Version Concurrency Control)**
 
 MVCC là một phương pháp điều khiển đồng thời (concurrency control) đa-phiên bản: 
@@ -740,3 +701,51 @@ Snapshot age → quyết định dead tuple visibility
 
 <img width="1013" height="678" alt="image" src="https://github.com/user-attachments/assets/45816f99-2e98-4206-a6b4-8f2b35f4ea6b" />
 
+
+# **LOCK**
+
+Default PostgreSQL sử dụng MVCC
+- PostgreSQL luôn dùng MVCC để quản lý concurrency.
+
+Nhờ MVCC:
+- Readers không block writers
+- Writers không block readers
+- Điều này giúp database có throughput cao khi nhiều transaction đọc/ghi cùng lúc.
+
+Nhưng MVCC không tránh được Lost Update: Nếu 2 transaction cùng đọc một row, tính toán dựa trên giá trị đó, rồi update:
+- MVCC sẽ tạo ra nhiều version row
+- Nhưng nếu không có lock, các update có thể ghi đè lẫn nhau → lost update.
+
+Ví dụ: table products với số lượng tồn kho:
+
+<img width="216" height="58" alt="image" src="https://github.com/user-attachments/assets/42704efa-466b-4f5c-816a-3d60929652e2" />
+
+## **Kịch bản 1: MVCC with no Lock hint**
+
+<img width="717" height="554" alt="image" src="https://github.com/user-attachments/assets/63a175cc-4e5c-4474-bf8f-117c6739c2fe" />
+
+Cả hai khách hàng đều mua thành công:
+- nhưng tồn kho cuối cùng là 4
+- trong khi thực tế đã bán 2 sản phẩm
+- Tồn kho đúng phải là 3
+
+## **Kịch bản 2: MVCC with Lock hint**
+
+### **Sử dụng SELECT ... FOR UPDATE**
+
+<img width="713" height="648" alt="image" src="https://github.com/user-attachments/assets/656a03d2-7304-4fd1-94e9-f1d272f4ebf0" />
+
+Cả hai khách hàng đều mua thành công, và tồn kho cuối cùng là 3
+
+### **Skipping Locked Rows**
+
+Đối với một số tác vụ xử lý hàng đợi (queue processing) hoặc xử lý hàng loạt, bạn có thể muốn xử lý các hàng chưa bị khóa và bỏ qua các hàng hiện đang được xử lý bởi giao dịch khác
+
+SELECT * FROM job_queue WHERE status = 'pending' ORDER BY priority DESC FOR UPDATE SKIP LOCKED LIMIT 1;
+
+Lệnh này sẽ chọn hàng đầu tiên có trạng thái pending.
+
+Nếu hàng đó đang bị khóa bởi một giao dịch khác, PostgreSQL sẽ bỏ qua nó thay vì chờ (blocked).
+
+Điều này rất hữu ích trong kiến trúc Microservices hoặc Workers đa luồng
+- nơi nhiều tiến trình muốn lấy các công việc khác nhau từ cùng một hàng đợi mà không bị chặn lẫn nhau.
