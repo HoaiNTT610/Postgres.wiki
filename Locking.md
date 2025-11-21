@@ -24,10 +24,14 @@ Khi cập nhật (UPDATE):
 **Snapshot và hiển thị dữ liệu**
 
 Giao dịch bắt đầu sẽ nhìn vào một “snapshot” (ảnh chụp) của dữ liệu tại thời điểm đó và chỉ thấy các phiên bản hàng mà hợp lệ với snapshot đó. 
-- Khi một hàng được cập nhật vừa khi có giao dịch khác đang đọc, giao dịch đọc sẽ tiếp tục đọc phiên bản cũ, còn giao dịch cập nhật sẽ tạo bản mới. 
-- Vì thế đọc không bị chặn cập nhật và ngược lại. 
 
-**Những vấn đề liên quan và xử lý**
+Khi một hàng được cập nhật trong khi có giao dịch khác đang đọc hàng đó:
+- giao dịch đọc sẽ tiếp tục đọc phiên bản cũ
+- còn giao dịch cập nhật sẽ tạo bản mới. 
+
+Vì thế đọc không bị chặn cập nhật và ngược lại. 
+
+
 - Vì mỗi cập nhật tạo phiên bản mới, nếu không dọn dẹp đúng cách có thể sinh ra nhiều “dead tuples” (hàng chết) khiến bảng/chỉ mục phình to và hiệu năng bị ảnh hưởng. 
 - PostgreSQL dùng cơ chế VACUUM (và VACUUM FREEZE) để làm sạch những phiên bản không còn cần thiết và tránh rủi ro “transaction ID wraparound” (XID quay vòng) ảnh hưởng tới tính nhất quán. 
 
