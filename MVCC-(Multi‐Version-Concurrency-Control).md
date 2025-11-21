@@ -150,9 +150,44 @@ Hint bits:
 
 Visibility Map (VM) lưu 2 bit cho mỗi page: all-visible và all-frozen. 
 
-Nếu page được đánh dấu all-visible:
-- thì index-only scan có thể trả kết quả mà không cần truy heap để kiểm tra visibility => tăng tốc index-only scans. 
-- VM được cập nhật bởi VACUUM và các truy vấn khi phù hợp
+All-Frozen Bit
+- Bit này trong visibility map đánh dấu page mà tất cả các tuple đã được freeze.
+- Freeze là quá trình convert các XID cũ sang FrozenXID để tránh transaction ID wraparound.
+
+Lợi ích:
+- Autovacuum có thể skip page này.
+- Giảm overhead khi scan table.
+
+All-Visible Bit
+- Bit này trong visibility map đánh dấu page mà tất cả tuple đều visible với tất cả transaction hiện tại.
+
+Lợi ích:
+- Sequential scan có thể bỏ qua kiểm tra visibility của tuple → tăng tốc scan.
+
+**Index-only scans + VM**
+- Index-only scan chỉ cần đọc index để lấy dữ liệu, không cần đọc heap nếu biết tất cả tuple đã visible.
+
+VM cho biết page nào “all-visible”, giúp scan index-only:
+- Nếu bit all-visible = 1, PostgreSQL không cần fetch heap page.
+- Nếu bit = 0, phải đọc heap để kiểm tra visibility (tại transaction snapshot hiện tại).
+
+**VACUUM và ANALYZE sử dụng VM**
+
+VACUUM:
+- Nếu all-visible = 1 → page không có tuple chết → skip.
+- Nếu all-frozen = 1 → page không cần freeze nữa → skip.
+
+ANALYZE:
+- Có thể dùng VM để chỉ scan page có dữ liệu mới → tiết kiệm thời gian.
+- VM giúp tăng hiệu năng đáng kể cho maintenance operations.
+
+**Hint bits + VM = tối ưu lớn**
+
+Hint bits: nằm trong heap page, đánh dấu tuple đã visible cho tất cả các transaction cũ → giảm kiểm tra visibility.
+
+Kết hợp VM + hint bits:
+- VM = tất cả các page đều visible → index-only scan skip heap.
+- Hint bits giúp xác nhận từng tuple visible nhanh mà không phải WAL.
 
 **VACUUM, FREEZE, và XID wraparound** — cơ chế bảo trì thiết yếu
 
@@ -175,80 +210,7 @@ Freeze:
 - Cấu trúc MultiXact lưu danh sách tất cả XID kèm loại lock. 
 - Cần chú ý: multi-xact có thể gây bloat riêng (multixact member files) và cũng cần VACUUM để dọn dẹp
 
-**1. Transaction ID Wraparound & Freeze Mechanics**
-
-All-Frozen Bit
-- Bit này trong visibility map đánh dấu page mà tất cả các tuple đã được freeze.
-- Freeze là quá trình convert các XID cũ sang FrozenXID để tránh transaction ID wraparound.
-
-Lợi ích:
-- Autovacuum có thể skip page này.
-- Giảm overhead khi scan table.
-
-All-Visible Bit
-- Bit này trong visibility map đánh dấu page mà tất cả tuple đều visible với tất cả transaction hiện tại.
-
-Lợi ích:
-- Sequential scan có thể bỏ qua kiểm tra visibility của tuple → tăng tốc scan.
-
-
-**2. Visibility Map (VM)**
-
-VM là một cấu trúc dữ liệu giúp PostgreSQL biết page nào trong table là “tất cả các tuple đều visible” hoặc “tất cả các tuple đã frozen”, mà không cần phải đọc cả heap page.
-
-Mỗi page của table có 2 bits trong VM:
-
-all-visible bit
-
-Bật khi tất cả các tuple trong page đều visible cho tất cả các transaction.
-
-Mục đích: index-only scan có thể skip đọc heap page.
-
-all-frozen bit
-
-Bật khi tất cả tuple trong page đã frozen, tức là tuple đã được vacuum/freeze.
-
-Mục đích: giúp VACUUM tránh phải scan page nếu đã frozen.
-
-VM được lưu ngoài heap, trên disk dưới dạng bản đồ bitmap, mỗi bit tương ứng một heap page.
-
-Index-only scans + VM
-
-Index-only scan chỉ cần đọc index để lấy dữ liệu, không cần đọc heap nếu biết tất cả tuple đã visible.
-
-VM cho biết page nào “all-visible”, giúp scan index-only:
-
-Nếu bit all-visible = 1, PostgreSQL không cần fetch heap page.
-
-Nếu bit = 0, phải đọc heap để kiểm tra visibility (tại transaction snapshot hiện tại).
-
-VACUUM và ANALYZE sử dụng VM
-
-VACUUM:
-
-Nếu all-visible = 1 → page không có tuple chết → skip.
-
-Nếu all-frozen = 1 → page không cần freeze nữa → skip.
-
-ANALYZE:
-
-Có thể dùng VM để chỉ scan page có dữ liệu mới → tiết kiệm thời gian.
-
-VM giúp tăng hiệu năng đáng kể cho maintenance operations.
-
-Hint bits + VM = tối ưu lớn
-
-Hint bits: nằm trong heap page, đánh dấu tuple đã visible cho tất cả các transaction cũ → giảm kiểm tra visibility.
-
-Kết hợp VM + hint bits:
-
-VM = tất cả các page đều visible → index-only scan skip heap.
-
-Hint bits giúp xác nhận từng tuple visible nhanh mà không phải WAL.
-
-
-
-3. Freeze Map (FM)
+### **Freeze Map (FM)**
 
 Ít người biết hơn visibility map.
 
@@ -258,21 +220,8 @@ Giảm chi phí VACUUM về sau
 
 giúp VACUUM skip page mà không cần đọc heap
 
-4. HOT Updates (Heap-Only Tuple Update)
 
-Công nghệ giảm index bloat và tăng write throughput.
-
-Update không phải luôn tạo index entries
-
-Tạo "HOT chains" trong cùng page
-
-Index pointers chỉ trỏ đến head tuple
-
-Pruning logic để chặt các chain dài
-
-Page pruning vs VACUUM vs autovacuum
-
-5. Old Snapshot Threshold
+### **Old Snapshot Threshold**
 
 Cơ chế để giới hạn các snapshot “quá cũ” gây bloat.
 
@@ -282,21 +231,7 @@ Cho phép vacuum reclaim tuple sớm hơn
 
 Gần giống như "optimistic garbage collection"
 
-6. Serializable Snapshot Isolation (SSI)
-
-PostgreSQL implement SSI chứ không dùng locking truyền thống.
-
-SIREAD locks
-
-Dependency graph giữa transactions
-
-Dangerous structures (rw-conflicts)
-
-Serialization failures (40001 ERROR)
-
-Vì sao SSI hiệu quả hơn 2PL
-
-7. SLRU Subsystem
+### **SLRU Subsystem**
 
 Nơi thực sự lưu trữ commit state của XID.
 
@@ -314,7 +249,7 @@ pg_serial — dùng cho SSI
 
 Đây là phần MVCC deepest-level vì nó là “layer dưới hint bits”.
 
-8. Subtransactions và abort/cascade logic
+### **Subtransactions và abort/cascade logic**
 
 MVCC phải reasnol vì subtrans rất phức tạp.
 
@@ -368,7 +303,7 @@ VACUUM có thể bỏ qua page nếu bit all-visible = 1
 
 HOT-pruning tạo nhiều anomaly thú vị về fragmentation
 
-12. Dead tuple recycling (Free Space Map – FSM)
+### **Dead tuple recycling (Free Space Map – FSM)**
 
 PostgreSQL không reuse tuple space trực tiếp, mà:
 
@@ -380,7 +315,7 @@ Vì sao VACUUM + FSM giúp giảm bloat
 
 Not MVCC theo định nghĩa hẹp, nhưng liên quan trực tiếp đến versioning.
 
-13. Index Tuple Visibility Rules
+### **Index Tuple Visibility Rules**
 
 Concept quan trọng nhưng ít người biết.
 
@@ -394,7 +329,7 @@ Index-only scan phụ thuộc VM
 
 Index bloat liên quan MVCC dead versions
 
-14. Transaction Snapshots Internals
+### **Transaction Snapshots Internals**
 
 Snapshot có các thành phần:
 
@@ -408,336 +343,6 @@ epoch + XID wraparound logic
 
 Special snapshots: historic snapshots (MVCC timetravel)
 
-15. Heap rewrites và MVCC
-
-Lệnh nào rewrite heap?
-
-VACUUM FULL
-
-ALTER TABLE … SET TABLESPACE
-
-CLUSTER
-
-pg_repack
-
-Tạo XID mới hoàn toàn, ảnh hưởng hint bits, visibility map…
-
-16. Replication và MVCC
-
-Logical replication:
-
-decode WAL → build logical rows
-
-Visibility rules: only committed tuples
-
-snapshot-building cho initial sync
-
-slot management
-
-Reorder buffer & commit ordering
-
-Physical replication:
-
-Hot standby dùng MVCC để allow read-only queries
-
-Conflicts với VACUUM
-
-MVCC phải phối hợp với recovery snapshot
-
-17. Conflicts và recovery conflicts (Hot Standby)
-
-Standby có thể bị kill transactions nếu:
-
-VACUUM conflict
-
-Snapshot conflict
-
-Buffer pin conflict
-
-Lock conflict
-
-Catalog conflict
-
-MVCC trên standby hoạt động khác với trên primary!
-
-18. Autovacuum Internals (MVCC-related)
-
-trigger thresholds
-
-worker scheduling
-
-anti-wraparound vacuum
-
-freeze strategy
-
-vac_work_mem ảnh hưởng page pruning
-
-skipping rules qua VM bit
-
-19. Performance pathologies liên quan MVCC
-
-Các lỗi khó chịu thường gặp:
-
-Long-running transactions → bloat cực nặng
-
-Idle in transaction → giữ snapshot → freeze/VM không hoạt động
-
-MultiXactID wraparound
-
-dead tuples trong index → index bloat
-
-hint bits không được set kịp → CLOG read storm
-
-frozen map không cập nhật → vacuum chậm
-
-
-1️⃣ XID Wraparound & Freeze
-Mục tiêu
-
-XID là 32-bit → sau ~4 tỷ transaction sẽ wrap → có nguy cơ mất khả năng xác định visibility tuple.
-
-Cần freeze để đảm bảo MVCC không bị phá vỡ.
-
-Cấu trúc dữ liệu
-
-Tuple header: xmin, xmax
-
-pg_class: relfrozenxid (tuples trong table đã freeze tới XID nào)
-
-CLOG: commit/abort status của XID
-
-Source code liên quan
-
-src/backend/utils/time/tqual.c (TransactionIdIsCurrentTransactionId, HeapTupleSatisfiesXmin)
-
-src/backend/access/heap/pruneheap.c (heap_freeze_tuple)
-
-Tác động
-
-Nếu không freeze → wraparound → database corruption
-
-Autovacuum: chống wraparound, ưu tiên các table lâu không vacuum
-
-Tối ưu
-
-Giám sát age(relfrozenxid)
-
-Autovacuum vacuum_freeze_min_age, vacuum_freeze_table_age
-
-Tránh long-running transactions giữ snapshot cũ
-
-2️⃣ Visibility Map
-Mục tiêu
-
-Giúp index-only scans skip heap reads
-
-Giúp VACUUM skip pages all-visible
-
-Cấu trúc
-
-2 bits/page: all-visible, all-frozen
-
-Thông tin được lưu trong files: pg_visibility
-
-Source code
-
-src/backend/access/heap/visibilitymap.c
-
-visibilitymap_set, visibilitymap_test, visibilitymap_pin
-
-Tác động
-
-Query đọc nhiều → giảm I/O
-
-VACUUM nhanh hơn nếu nhiều page all-visible
-
-3️⃣ Freeze Map
-Mục tiêu
-
-Giúp VACUUM và Freeze tuples mà không phải đọc heap pages
-
-Giảm I/O trong các bảng lớn
-
-Cấu trúc
-
-Bit per page
-
-File: pg_fsm (Free Space Map) + FreezeMap per table
-
-Tác động
-
-Table lớn → tránh full table scan cho freeze
-
-4️⃣ HOT Update (Heap-Only Tuple)
-Mục tiêu
-
-Giảm index bloat khi update cột không index
-
-Cấu trúc
-
-HOT chain trên cùng heap page
-
-t_infomask chứa HEAP_HOT_UPDATED
-
-Index trỏ head tuple
-
-Source code
-
-src/backend/access/heap/heapam.c → heap_insert, heap_update
-
-heap_prune_chain
-
-Tác động
-
-Update nhỏ → giảm I/O, giảm dead tuples
-
-Không thể dùng nếu cột index thay đổi
-
-5️⃣ MultiXact Internals
-Mục tiêu
-
-Hỗ trợ share locks, key share locks trên row
-
-Cấu trúc
-
-pg_multixact lưu các XID tham gia multi-transaction
-
-Tuple header xmax có thể là MultiXact ID
-
-Source code
-
-src/backend/access/transam/multixact.c
-
-MultiXactIdGetMembers
-
-Tác động
-
-Deadlocks, bloat
-
-VACUUM dọn MultiXact
-
-6️⃣ Serializable Snapshot Isolation (SSI)
-Mục tiêu
-
-Đạt serializability mà vẫn dùng MVCC
-
-Tránh 2PL blocking
-
-Cấu trúc
-
-Detect dangerous structures: rw-conflict edges
-
-Predicate locks + SSI manager
-
-Source code
-
-src/backend/access/transam/serializable.c
-
-SSIResolveConflicts, SSIGetPredicateLock
-
-Tác động
-
-Transaction abort khi conflict
-
-Snapshot isolation + serializability
-
-7️⃣ SLRU subsystem (pg_xact, pg_subtrans, pg_multixact)
-Mục tiêu
-
-Lưu commit/abort state của XID, subtransaction, multixact
-
-Cấu trúc
-
-Simple LRU (SLRU) pages
-
-pg_xact → XID commit/abort
-
-pg_subtrans → subtransactions parent
-
-Source code
-
-src/backend/access/transam/slru.c
-
-SlruReadPage, SlruWritePage
-
-Tác động
-
-Visibility check nhanh, hint bits giảm truy cập SLRU
-
-Write-heavy → contention trên SLRU
-
-8️⃣ Index Visibility Rules
-Mục tiêu
-
-Index entry luôn trỏ head tuple
-
-Dead tuples không được index-only scan nếu VM không set all-visible
-
-Source code
-
-src/backend/access/heap/heapam.c → visibility rules
-
-index_getnext_tid + index_fetch_heap logic
-
-Tác động
-
-Index-only scan phụ thuộc VM & hint bits
-
-HOT update giảm index bloat
-
-9️⃣ Snapshot Internals
-Mục tiêu
-
-Xác định tuple visible với transaction hiện tại
-
-Cấu trúc
-
-xmin, xmax
-
-xip array (active XID list)
-
-subxip array
-
-snapshot builder: CopyCurrentTransactionSnapshot
-
-Source code
-
-src/backend/utils/time/snapmgr.c
-
-GetTransactionSnapshot, CopyCurrentTransactionSnapshot
-
-Tác động
-
-Read consistency
-
-Long-running snapshots → giữ dead tuples → bloat
-
-🔟 Replication + MVCC
-Mục tiêu
-
-Hot standby, logical replication
-
-Cấu trúc
-
-Logical decoding: WAL → committed tuples
-
-Standby: MVCC snapshot để read-only
-
-Replay WAL → set visibility
-
-Source code
-
-src/backend/replication/logical/
-
-ApplyChange, ReorderBufferApplyChange
-
-Hot standby snapshot: GetOldestSafeDecodingXid
-
-Tác động
-
-Standby query có thể bị conflicts
-
-Snapshot age → quyết định dead tuple visibility
 
 <img width="1013" height="678" alt="image" src="https://github.com/user-attachments/assets/45816f99-2e98-4206-a6b4-8f2b35f4ea6b" />
 
