@@ -393,3 +393,254 @@ dead tuples trong index → index bloat
 hint bits không được set kịp → CLOG read storm
 
 frozen map không cập nhật → vacuum chậm
+
+
+1️⃣ XID Wraparound & Freeze
+Mục tiêu
+
+XID là 32-bit → sau ~4 tỷ transaction sẽ wrap → có nguy cơ mất khả năng xác định visibility tuple.
+
+Cần freeze để đảm bảo MVCC không bị phá vỡ.
+
+Cấu trúc dữ liệu
+
+Tuple header: xmin, xmax
+
+pg_class: relfrozenxid (tuples trong table đã freeze tới XID nào)
+
+CLOG: commit/abort status của XID
+
+Source code liên quan
+
+src/backend/utils/time/tqual.c (TransactionIdIsCurrentTransactionId, HeapTupleSatisfiesXmin)
+
+src/backend/access/heap/pruneheap.c (heap_freeze_tuple)
+
+Tác động
+
+Nếu không freeze → wraparound → database corruption
+
+Autovacuum: chống wraparound, ưu tiên các table lâu không vacuum
+
+Tối ưu
+
+Giám sát age(relfrozenxid)
+
+Autovacuum vacuum_freeze_min_age, vacuum_freeze_table_age
+
+Tránh long-running transactions giữ snapshot cũ
+
+2️⃣ Visibility Map
+Mục tiêu
+
+Giúp index-only scans skip heap reads
+
+Giúp VACUUM skip pages all-visible
+
+Cấu trúc
+
+2 bits/page: all-visible, all-frozen
+
+Thông tin được lưu trong files: pg_visibility
+
+Source code
+
+src/backend/access/heap/visibilitymap.c
+
+visibilitymap_set, visibilitymap_test, visibilitymap_pin
+
+Tác động
+
+Query đọc nhiều → giảm I/O
+
+VACUUM nhanh hơn nếu nhiều page all-visible
+
+3️⃣ Freeze Map
+Mục tiêu
+
+Giúp VACUUM và Freeze tuples mà không phải đọc heap pages
+
+Giảm I/O trong các bảng lớn
+
+Cấu trúc
+
+Bit per page
+
+File: pg_fsm (Free Space Map) + FreezeMap per table
+
+Tác động
+
+Table lớn → tránh full table scan cho freeze
+
+4️⃣ HOT Update (Heap-Only Tuple)
+Mục tiêu
+
+Giảm index bloat khi update cột không index
+
+Cấu trúc
+
+HOT chain trên cùng heap page
+
+t_infomask chứa HEAP_HOT_UPDATED
+
+Index trỏ head tuple
+
+Source code
+
+src/backend/access/heap/heapam.c → heap_insert, heap_update
+
+heap_prune_chain
+
+Tác động
+
+Update nhỏ → giảm I/O, giảm dead tuples
+
+Không thể dùng nếu cột index thay đổi
+
+5️⃣ MultiXact Internals
+Mục tiêu
+
+Hỗ trợ share locks, key share locks trên row
+
+Cấu trúc
+
+pg_multixact lưu các XID tham gia multi-transaction
+
+Tuple header xmax có thể là MultiXact ID
+
+Source code
+
+src/backend/access/transam/multixact.c
+
+MultiXactIdGetMembers
+
+Tác động
+
+Deadlocks, bloat
+
+VACUUM dọn MultiXact
+
+6️⃣ Serializable Snapshot Isolation (SSI)
+Mục tiêu
+
+Đạt serializability mà vẫn dùng MVCC
+
+Tránh 2PL blocking
+
+Cấu trúc
+
+Detect dangerous structures: rw-conflict edges
+
+Predicate locks + SSI manager
+
+Source code
+
+src/backend/access/transam/serializable.c
+
+SSIResolveConflicts, SSIGetPredicateLock
+
+Tác động
+
+Transaction abort khi conflict
+
+Snapshot isolation + serializability
+
+7️⃣ SLRU subsystem (pg_xact, pg_subtrans, pg_multixact)
+Mục tiêu
+
+Lưu commit/abort state của XID, subtransaction, multixact
+
+Cấu trúc
+
+Simple LRU (SLRU) pages
+
+pg_xact → XID commit/abort
+
+pg_subtrans → subtransactions parent
+
+Source code
+
+src/backend/access/transam/slru.c
+
+SlruReadPage, SlruWritePage
+
+Tác động
+
+Visibility check nhanh, hint bits giảm truy cập SLRU
+
+Write-heavy → contention trên SLRU
+
+8️⃣ Index Visibility Rules
+Mục tiêu
+
+Index entry luôn trỏ head tuple
+
+Dead tuples không được index-only scan nếu VM không set all-visible
+
+Source code
+
+src/backend/access/heap/heapam.c → visibility rules
+
+index_getnext_tid + index_fetch_heap logic
+
+Tác động
+
+Index-only scan phụ thuộc VM & hint bits
+
+HOT update giảm index bloat
+
+9️⃣ Snapshot Internals
+Mục tiêu
+
+Xác định tuple visible với transaction hiện tại
+
+Cấu trúc
+
+xmin, xmax
+
+xip array (active XID list)
+
+subxip array
+
+snapshot builder: CopyCurrentTransactionSnapshot
+
+Source code
+
+src/backend/utils/time/snapmgr.c
+
+GetTransactionSnapshot, CopyCurrentTransactionSnapshot
+
+Tác động
+
+Read consistency
+
+Long-running snapshots → giữ dead tuples → bloat
+
+🔟 Replication + MVCC
+Mục tiêu
+
+Hot standby, logical replication
+
+Cấu trúc
+
+Logical decoding: WAL → committed tuples
+
+Standby: MVCC snapshot để read-only
+
+Replay WAL → set visibility
+
+Source code
+
+src/backend/replication/logical/
+
+ApplyChange, ReorderBufferApplyChange
+
+Hot standby snapshot: GetOldestSafeDecodingXid
+
+Tác động
+
+Standby query có thể bị conflicts
+
+Snapshot age → quyết định dead tuple visibility
+
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/ad7c4d6f-d59f-427e-857d-2533312b5b13" />
