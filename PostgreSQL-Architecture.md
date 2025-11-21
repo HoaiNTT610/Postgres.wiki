@@ -32,3 +32,4 @@
 - Thực hiện thao tác ANALYZE trên các bảng. 
 - ANALYZE thu thập thống kê về sự phân bố dữ liệu trong bảng, giúp trình tối ưu hóa truy vấn (Query Planner) chọn ra kế hoạch thực thi truy vấn hiệu quả nhất.
 
+# **VACUUM lazy freeze**
