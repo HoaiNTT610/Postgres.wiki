@@ -750,3 +750,7 @@ Nếu hàng đó đang bị khóa bởi một giao dịch khác, PostgreSQL sẽ
 
 Điều này rất hữu ích trong kiến trúc Microservices hoặc Workers đa luồng
 - nơi nhiều tiến trình muốn lấy các công việc khác nhau từ cùng một hàng đợi mà không bị chặn lẫn nhau.
+
+Tóm lại:
+- khóa cấp hàng (như FOR UPDATE) 
+- hoặc cấp độ cô lập cao hơn (SERIALIZABLE) là cần thiết để xử lý các xung đột GHI-GHI và ngăn chặn Lost Update.
