@@ -20,6 +20,23 @@ Kịch bản 2: Sử dụng SELECT ... FOR UPDATE
 
 Cả hai khách hàng đều mua thành công, và tồn kho cuối cùng là 3, đảm bảo tính toàn vẹn dữ liệu (Data Integrity) và tránh tình trạng bán vượt quá số lượng thực tế
 
+# **Skipping Locked Rows**
+
+Đối với một số tác vụ xử lý hàng đợi (queue processing) hoặc xử lý hàng loạt, bạn có thể muốn xử lý các hàng chưa bị khóa và bỏ qua các hàng hiện đang được xử lý bởi giao dịch khác
+
+SELECT * FROM job_queue
+WHERE status = 'pending'
+ORDER BY priority DESC
+FOR UPDATE SKIP LOCKED
+LIMIT 1;
+
+Lệnh này sẽ chọn hàng đầu tiên có trạng thái pending.
+
+Nếu hàng đó đang bị khóa bởi một giao dịch khác, PostgreSQL sẽ bỏ qua nó thay vì chờ (blocked).
+
+Điều này rất hữu ích trong kiến trúc Microservices hoặc Workers đa luồng, nơi nhiều tiến trình muốn lấy các công việc khác nhau từ cùng một hàng đợi mà không bị chặn lẫn nhau.
+
+
 # **MVCC (Multi-Version Concurrency Control)**
 
 MVCC là một phương pháp điều khiển đồng thời (concurrency control) đa-phiên bản: 
