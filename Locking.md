@@ -2,7 +2,7 @@ Object Level Locks
 
 Row Level Locks
 
-**SELECT ... FOR UPDATE**
+# **SELECT ... FOR UPDATE**
 
 table products với số lượng tồn kho:
 
@@ -123,7 +123,7 @@ Hint bits:
 - khi backend đọc thấy một XID đã commit/aborted nó có thể viết “hint bit” vào header để cho lần sau không cần tra CLOG nữa.
 - Nhưng hint bit là tối ưu hóa không thay đổi semantic.
 
-**Dead tuple & bloat: **
+**Dead tuple & bloat:**
 - Khi hàng bị cập nhật nhiều lần, các phiên bản cũ trở thành dead tuples; 
 - nếu VACUUM không chạy hoặc bảng lớn, sẽ có “bloat” (phình bảng) và chỉ mục lớn chậm.
 
