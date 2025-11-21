@@ -17,7 +17,7 @@ Khi cập nhật (UPDATE):
 - đánh dấu phiên bản cũ thành “dead” (chết) 
 - phiên bản cũ còn tồn tại cho tới khi dọn dẹp (VACUUM) thực hiện. 
 
-Giả sử transaction A tạo ra row
+Giả sử transaction A tạo ra row  -- Transaction A, XID = 1
 
 <img width="728" height="95" alt="image" src="https://github.com/user-attachments/assets/9b360ba8-6580-4dae-ba97-9e2490db41b4" />
 
