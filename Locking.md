@@ -68,21 +68,31 @@ Nguyên lý:
 - Không cần khóa nặng.
 - Vẫn đảm bảo tính serializable như khi chạy tuần tự các transaction.
 
-**Những kiến thức liên quan**
+**Những kiến thức liên quan tới MVCC**
 
-Dead tuple & bloat: 
-- Khi hàng bị cập nhật nhiều lần, các phiên bản cũ trở thành dead tuples; 
-- nếu VACUUM không chạy hoặc bảng lớn, sẽ có “bloat” (phình bảng) và chỉ mục lớn chậm.
+**Hot updates / HOT chains: **
+- HOT update là một cơ chế tối ưu trong PostgreSQL giúp tránh phải cập nhật chỉ mục khi có thay đổi dữ liệu.
 
-Hot updates / HOT chains: 
-- Để giảm overhead khi cập nhật, PostgreSQL có khái niệm HOT updates (Heap-Only Tuple) nếu cột chỉ mục không thay đổi — giúp tránh phải cập nhật chỉ mục.
+Khi bạn UPDATE một row:
+- Nếu cột bị thay đổi không nằm trong bất kỳ chỉ mục nào, PostgreSQL có thể lưu trữ bản mới trong same page (trang dữ liệu) mà không cần tạo entry mới trong index.
+- Mục tiêu: giảm I/O và bloat trong index, tăng hiệu năng
 
-XID wraparound: 
+Điều kiện để HOT update xảy ra
+- Cột thay đổi không nằm trong bất kỳ chỉ mục nào.
+- Row gốc và row mới còn trống trong cùng một page để lưu tuple mới.
+- Transaction không vi phạm các ràng buộc khác (như unique constraints).
+
+Nếu thỏa điều kiện này, PostgreSQL sẽ:
+- Tạo HOT chain: một chuỗi các phiên bản của tuple trong cùng một page.
+- Index không cần cập nhật, chỉ cần follow pointer từ row cũ → row mới khi tìm kiếm.
+
+**XID wraparound: **
 - XID có giới hạn; nếu không freeze đúng lúc thì có nguy cơ wraparound, toàn bộ bảng có thể bị đánh dấu cần VACUUM FREEZE.
 
-Phụ chỉ mục và version chaining: Khi phiên bản mới được tạo, chỉ mục có thể vẫn trỏ tới phiên bản cũ hoặc tới chuỗi các phiên bản, nên truy vấn có thể phải tìm đúng phiên bản hợp lệ theo snapshot.
+**Phụ chỉ mục và version chaining:** 
+- Khi phiên bản mới được tạo, chỉ mục có thể vẫn trỏ tới phiên bản cũ hoặc tới chuỗi các phiên bản, nên truy vấn có thể phải tìm đúng phiên bản hợp lệ theo snapshot.
 
-**Cấu trúc tuple trong heap (Heap tuple) — những trường ẩn quan trọng**
+**Cấu trúc tuple trong heap (Heap tuple)**
 
 Mỗi bản ghi vật lý (tuple) trong heap có header chứa metadata hệ thống: 
 - xmin (XID của transaction tạo tuple), 
@@ -95,29 +105,11 @@ Hint bits:
 - khi backend đọc thấy một XID đã commit/aborted nó có thể viết “hint bit” vào header để cho lần sau không cần tra CLOG nữa.
 - Nhưng hint bit là tối ưu hóa không thay đổi semantic.
 
+**Dead tuple & bloat: **
+- Khi hàng bị cập nhật nhiều lần, các phiên bản cũ trở thành dead tuples; 
+- nếu VACUUM không chạy hoặc bảng lớn, sẽ có “bloat” (phình bảng) và chỉ mục lớn chậm.
+
 **Quy tắc visibility**
-
-**Snapshot / Isolation levels** — điểm sinh snapshot ảnh hưởng ra sao
-
-Read Committed: 
-- mỗi statement lấy snapshot mới (statement-level snapshot).
-
-Repeatable Read / Serializable: 
-- transaction lấy snapshot tại thời điểm bắt đầu và dùng cho toàn bộ transaction. 
-- PostgreSQL hiện triển khai Serializable bằng Serializable Snapshot Isolation (SSI) — model snapshot + detection of dangerous structures
-
-Hậu quả thực tế: 
-- transaction dài giữ một snapshot “cũ” có thể ngăn VACUUM dọn các tuples cũ (dead tuples) vì chúng có thể vẫn cần cho snapshot đó.
-
-**HOT updates (Heap-Only Tuples)** — giảm chi phí cập nhật chỉ mục
-
-Khi UPDATE không thay đổi bất kỳ cột nào được tham chiếu bởi index, PostgreSQL có thể tạo một HOT tuple: 
-- một tuple mới trên cùng page
-- và không cần cập nhật chỉ mục (index vẫn trỏ tới heap item pointer cũ — chain tới phiên bản mới). 
-- Điều này giảm I/O và tránh làm to chỉ mục. 
-- Tuy nhiên HOT chỉ xảy ra nếu có đủ chỗ trống trên page. 
-
-Thiết kế thực tế: tránh index những cột thường xuyên update nếu muốn tận dụng HOT.
 
 **Visibility Map & Index-only scans**
 
