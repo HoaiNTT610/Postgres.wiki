@@ -174,14 +174,6 @@ Freeze:
 - Cấu trúc MultiXact lưu danh sách tất cả XID kèm loại lock. 
 - Cần chú ý: multi-xact có thể gây bloat riêng (multixact member files) và cũng cần VACUUM để dọn dẹp
 
-**Serializable Snapshot Isolation (SSI)** — cách PostgreSQL đạt serializability mà vẫn dùng MVCC
-
-PostgreSQL dùng SSI: 
-- chạy snapshot isolation nhưng giám sát các rw-conflict edges để phát hiện “dangerous structures” (các mẫu gây bất đồng bộ khi serialize) 
-- và chủ động abort một transaction để bảo đảm tính serializable. 
-- Cơ chế này dùng predicate locks/SSI manager để detec
-
-
 **1. Transaction ID Wraparound & Freeze Mechanics**
 
 All-Frozen Bit
