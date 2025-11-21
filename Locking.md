@@ -31,14 +31,39 @@ Khi một hàng được cập nhật trong khi có giao dịch khác đang đ�
 
 Vì thế đọc không bị chặn cập nhật và ngược lại. 
 
-
-- Vì mỗi cập nhật tạo phiên bản mới, nếu không dọn dẹp đúng cách có thể sinh ra nhiều “dead tuples” (hàng chết) khiến bảng/chỉ mục phình to và hiệu năng bị ảnh hưởng. 
-- PostgreSQL dùng cơ chế VACUUM (và VACUUM FREEZE) để làm sạch những phiên bản không còn cần thiết và tránh rủi ro “transaction ID wraparound” (XID quay vòng) ảnh hưởng tới tính nhất quán. 
+Vì mỗi khi cập nhật dữ liệu, hàng sẽ được tạo một phiên bản mới: 
+- nếu không dọn dẹp đúng cách có thể sinh ra nhiều “dead tuples” (hàng chết) khiến bảng/chỉ mục phình to và hiệu năng bị ảnh hưởng. 
+- PostgreSQL dùng cơ chế VACUUM (và VACUUM FREEZE) để làm sạch những phiên bản không còn cần thiết và tránh rủi ro “transaction ID wraparound”
 
 **Mức độ cô lập giao dịch (isolation levels)**
-- PostgreSQL hỗ trợ các mức độ isolation: Read Committed, Repeatable Read, Serializable. Trong model MVCC, snapshot isolation là cơ bản. 
-- Ở mức cao nhất (Serializable Snapshot Isolation - SSI), PostgreSQL đảm bảo tính serializability mà vẫn tận dụng MVCC. 
-PostgreSQL
+
+PostgreSQL hỗ trợ ba mức độ cô lập cơ bản theo SQL standard:
+
+Read Committed
+- Mỗi truy vấn (query) chỉ nhìn thấy những dữ liệu đã được commit trước đó.
+- Giữa các truy vấn trong cùng một transaction, dữ liệu có thể thay đổi (non-repeatable reads).
+
+Repeatable Read
+- Transaction nhìn thấy một snapshot cố định của dữ liệu khi transaction bắt đầu.
+- Các truy vấn sau trong transaction sẽ thấy dữ liệu giống nhau, không bị thay đổi bởi transaction khác.
+- Tuy nhiên, vẫn có thể xảy ra phantom reads (xuất hiện thêm hàng mới do transaction khác insert).
+
+Serializable
+- Mức cao nhất, đảm bảo rằng kết quả transaction giống như thực hiện tuần tự từng transaction một (serial execution).
+- PostgreSQL triển khai điều này thông qua Serializable Snapshot Isolation (SSI), tận dụng MVCC mà vẫn đảm bảo tính serializable.
+
+**Serializable Snapshot Isolation (SSI)**
+
+SSI là cơ chế PostgreSQL dùng để đảm bảo serializability mà vẫn tận dụng snapshot isolation.
+
+Nguyên lý:
+- Transaction vẫn được chạy trên snapshot riêng (như Repeatable Read).
+- PostgreSQL theo dõi các xung đột tiềm ẩn giữa các transaction.
+- Nếu có nguy cơ vi phạm serializability, transaction bị abort để đảm bảo an toàn.
+
+Ưu điểm:
+- Không cần khóa nặng.
+- Vẫn đảm bảo tính serializable như khi chạy tuần tự các transaction.
 
 **Những kiến thức liên quan**
 
