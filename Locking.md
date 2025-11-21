@@ -35,22 +35,25 @@ Vì mỗi khi cập nhật dữ liệu, hàng sẽ được tạo một phiên b
 - nếu không dọn dẹp đúng cách có thể sinh ra nhiều “dead tuples” (hàng chết) khiến bảng/chỉ mục phình to và hiệu năng bị ảnh hưởng. 
 - PostgreSQL dùng cơ chế VACUUM (và VACUUM FREEZE) để làm sạch những phiên bản không còn cần thiết và tránh rủi ro “transaction ID wraparound”
 
-**Mức độ cô lập giao dịch (isolation levels)**
+**Isolation levels- snapshot**
 
 PostgreSQL hỗ trợ ba mức độ cô lập cơ bản theo SQL standard:
 
 Read Committed
 - Mỗi truy vấn (query) chỉ nhìn thấy những dữ liệu đã được commit trước đó.
 - Giữa các truy vấn trong cùng một transaction, dữ liệu có thể thay đổi (non-repeatable reads).
+- mỗi query nhìn snapshot mới nhất đã commit → snapshot thay đổi theo query
 
 Repeatable Read
 - Transaction nhìn thấy một snapshot cố định của dữ liệu khi transaction bắt đầu.
 - Các truy vấn sau trong transaction sẽ thấy dữ liệu giống nhau, không bị thay đổi bởi transaction khác.
 - Tuy nhiên, vẫn có thể xảy ra phantom reads (xuất hiện thêm hàng mới do transaction khác insert).
+- toàn bộ transaction nhìn snapshot cố định từ đầu transaction → đảm bảo repeatable reads.
 
 Serializable
 - Mức cao nhất, đảm bảo rằng kết quả transaction giống như thực hiện tuần tự từng transaction một (serial execution).
 - PostgreSQL triển khai điều này thông qua Serializable Snapshot Isolation (SSI), tận dụng MVCC mà vẫn đảm bảo tính serializable.
+- cũng dùng snapshot cố định, nhưng PostgreSQL theo dõi xung đột giữa các transaction để đảm bảo tính serializable → abort transaction nếu vi phạm
 
 **Serializable Snapshot Isolation (SSI)**
 
