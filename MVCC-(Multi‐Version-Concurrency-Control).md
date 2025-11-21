@@ -98,7 +98,31 @@ Nếu thỏa điều kiện này, PostgreSQL sẽ:
 - Index không cần cập nhật, chỉ cần follow pointer từ row cũ → row mới khi tìm kiếm.
 
 ### **XID wraparound:**
-- XID có giới hạn; nếu không freeze đúng lúc thì có nguy cơ wraparound, toàn bộ bảng có thể bị đánh dấu cần VACUUM FREEZE.
+
+**Cơ chế XID trong PostgreSQL**
+- Mỗi transaction được gán một Transaction ID (XID), 32-bit.
+- Giá trị XID tăng dần: 1, 2, 3, …, 4,294,967,295 (2³²−1) rồi wraparound về 0.
+- XID dùng để quản lý MVCC: xmin/xmax trong mỗi row.
+
+Vấn đề:
+- Nếu có hơn 2^32 transaction mà không dọn dẹp dữ liệu cũ, XID sẽ wraparound 
+- các row cũ bị hiểu nhầm là row mới
+
+PostgreSQL tránh bằng cơ chế autovacuum: 
+- dọn các row dead
+- cập nhật freeze XID.
+
+Ví dụ: dữ liệu hiện tại của bảng:
+
+<img width="649" height="169" alt="image" src="https://github.com/user-attachments/assets/e373e22e-fb44-4047-95f5-861c3332d79e" />
+
+Đã đạt giới hạn của Transaction ID (XID)
+
+Nếu phát sinh các transaction mới => XID sẽ wraparound về 0
+
+<img width="596" height="166" alt="image" src="https://github.com/user-attachments/assets/251cdecf-8296-4a24-ac9d-2365969f6da6" />
+
+
 
 **Phụ chỉ mục và version chaining:** 
 - Khi phiên bản mới được tạo, chỉ mục có thể vẫn trỏ tới phiên bản cũ hoặc tới chuỗi các phiên bản, nên truy vấn có thể phải tìm đúng phiên bản hợp lệ theo snapshot.
