@@ -81,6 +81,29 @@ For example, in Figure 1.6(b):
 
 # **MVCC (Multi-Version Concurrency Control)**
 
+MVCC allows multiple transactions to access the database simultaneously without locking the entire database, thus enhancing performance and consistency
+
+**Key Concepts of MVCC**
+- Snapshots: Each transaction sees a “snapshot” of the database as it was at the start of the transaction.
+- Tuple Versions: When a row (tuple) is updated, PostgreSQL creates a new version of the row instead of overwriting the existing one
+- Transaction IDs (XIDs): Each transaction is assigned a unique ID, which helps determine the visibility of each tuple version for a particular transaction.
+- Visibility Rules: PostgreSQL uses visibility rules based on transaction IDs and snapshots to decide which version of a row a transaction should see.
+
+**How MVCC Works**
+Insertions: New rows are immediately visible to the inserting transaction but not to others until the transaction is committed.
+
+Updates: 
+- Updating a row creates a new version. 
+- The old version remains visible to transactions that started before the update, while the new version is visible to those starting after the update.
+
+Deletions: 
+- Deleted rows are marked as such but not removed immediately, remaining visible to transactions that started before the deletion until they complete.
+
+Commit and Rollback: 
+- Committed transactions make their changes visible to others, while rolled-back transactions discard changes, maintaining database consistency.
+
+
+
 **Row Versions:**
  
 Mỗi hàng trong bảng PostgreSQL đều được bổ sung hai trường hệ thống ẩn quan trọng:
