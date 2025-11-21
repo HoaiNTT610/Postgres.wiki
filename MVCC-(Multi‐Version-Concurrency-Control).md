@@ -17,7 +17,7 @@ Khi cập nhật (UPDATE):
 - đánh dấu phiên bản cũ thành “dead” (chết) 
 - phiên bản cũ còn tồn tại cho tới khi dọn dẹp (VACUUM) thực hiện. 
 
-**Snapshot và hiển thị dữ liệu**
+## **Snapshot và hiển thị dữ liệu**
 
 Giao dịch bắt đầu sẽ nhìn vào một “snapshot” (ảnh chụp) của dữ liệu tại thời điểm đó và chỉ thấy các phiên bản hàng mà hợp lệ với snapshot đó. 
 
@@ -31,7 +31,7 @@ Vì mỗi khi cập nhật dữ liệu, hàng sẽ được tạo một phiên b
 - nếu không dọn dẹp đúng cách có thể sinh ra nhiều “dead tuples” (hàng chết) khiến bảng/chỉ mục phình to và hiệu năng bị ảnh hưởng. 
 - PostgreSQL dùng cơ chế VACUUM (và VACUUM FREEZE) để làm sạch những phiên bản không còn cần thiết và tránh rủi ro “transaction ID wraparound”
 
-**Isolation levels- snapshot**
+### **Isolation levels- snapshot**
 
 PostgreSQL hỗ trợ ba mức độ cô lập cơ bản theo SQL standard:
 
@@ -64,9 +64,9 @@ Nguyên lý:
 - Không cần khóa nặng.
 - Vẫn đảm bảo tính serializable như khi chạy tuần tự các transaction.
 
-**Những kiến thức liên quan tới MVCC**
+## **Những kiến thức liên quan tới MVCC**
 
-**Hot updates / HOT chains: **
+### **Hot updates / HOT chains:**
 - HOT update là một cơ chế tối ưu trong PostgreSQL giúp tránh phải cập nhật chỉ mục khi có thay đổi dữ liệu.
 
 Khi bạn UPDATE một row:
@@ -82,13 +82,13 @@ Nếu thỏa điều kiện này, PostgreSQL sẽ:
 - Tạo HOT chain: một chuỗi các phiên bản của tuple trong cùng một page.
 - Index không cần cập nhật, chỉ cần follow pointer từ row cũ → row mới khi tìm kiếm.
 
-**XID wraparound: **
+### **XID wraparound:**
 - XID có giới hạn; nếu không freeze đúng lúc thì có nguy cơ wraparound, toàn bộ bảng có thể bị đánh dấu cần VACUUM FREEZE.
 
 **Phụ chỉ mục và version chaining:** 
 - Khi phiên bản mới được tạo, chỉ mục có thể vẫn trỏ tới phiên bản cũ hoặc tới chuỗi các phiên bản, nên truy vấn có thể phải tìm đúng phiên bản hợp lệ theo snapshot.
 
-**Cấu trúc tuple trong heap (Heap tuple)**
+### **Cấu trúc tuple trong heap (Heap tuple)**
 
 Mỗi bản ghi vật lý (tuple) trong heap có header chứa metadata hệ thống: 
 - xmin (XID của transaction tạo tuple), 
@@ -105,9 +105,9 @@ Hint bits:
 - Khi hàng bị cập nhật nhiều lần, các phiên bản cũ trở thành dead tuples; 
 - nếu VACUUM không chạy hoặc bảng lớn, sẽ có “bloat” (phình bảng) và chỉ mục lớn chậm.
 
-**Quy tắc visibility**
+### **Quy tắc visibility**
 
-**Visibility Map & Index-only scans**
+### **Visibility Map & Index-only scans**
 
 Visibility Map (VM) lưu 2 bit cho mỗi page: all-visible và all-frozen. 
 
@@ -115,7 +115,7 @@ Nếu page được đánh dấu all-visible:
 - thì index-only scan có thể trả kết quả mà không cần truy heap để kiểm tra visibility => tăng tốc index-only scans. 
 - VM được cập nhật bởi VACUUM và các truy vấn khi phù hợp
 
-**VACUUM, FREEZE, và XID wraparound **— cơ chế bảo trì thiết yếu
+**VACUUM, FREEZE, và XID wraparound** — cơ chế bảo trì thiết yếu
 
 Vì mỗi UPDATE/DELETE sinh phiên bản cũ (dead tuple), PostgreSQL dùng VACUUM để: 
 - (1) giải phóng không gian, 
@@ -129,7 +129,8 @@ Freeze:
 - Nếu không làm kịp, XID sẽ “wrap around” (vòng) và gây mất dữ liệu/consistency. 
 - Bạn có thể kiểm tra age(relfrozenxid) trong pg_class để xem mức độ gần wraparound
 
-**MultiXact (Multi-transaction IDs)** — khi nhiều tx lock cùng row
+### **MultiXact (Multi-transaction IDs)** 
+— khi nhiều tx lock cùng row
 - Khi nhiều transaction cùng giữ lock trên cùng một row (ví dụ share locks), PostgreSQL tạo một MultiXact ID; 
 - thay vì ghi một XID đơn vào xmax, nó ghi MultiXact ID. 
 - Cấu trúc MultiXact lưu danh sách tất cả XID kèm loại lock. 
