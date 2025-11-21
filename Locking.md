@@ -120,3 +120,276 @@ PostgreSQL dùng SSI:
 - và chủ động abort một transaction để bảo đảm tính serializable. 
 - Cơ chế này dùng predicate locks/SSI manager để detec
 
+## **HOÀN CHỈNH KIẾN THỨC MVCC TRONG POSTGRESQL**
+
+1. Transaction ID Wraparound & Freeze Mechanics
+
+🔥 Chủ đề cực quan trọng, liên quan trực tiếp MVCC.
+
+XID là 32-bit → sẽ overflow (wraparound) sau ~4 tỷ transactions
+
+Mỗi tuple có xmin/xmax là 32-bit → cần “freeze” để an toàn
+
+Freeze map, visibility map, all-frozen/all-visible bits
+
+VACUUM FREEZE thuật toán
+
+Anti-wraparound VACUUM (autovacuum với bậc ưu tiên cao)
+
+=> Đây là phần nhiều hệ thống không biết nhưng lại gây database corruption nếu bỏ qua.
+
+2. Visibility Map (VM)
+
+MVCC optimization cực mạnh, liên quan đến index-only scans.
+
+Mỗi page có 2 bits: all-visible, all-frozen
+
+Index-only scan dùng VM để skip đọc heap
+
+VACUUM và ANALYZE dựa vào VM
+
+Hint bits + VM = giảm truy cập heap rất lớn
+
+Các race conditions quanh bit setting không WAL-logged
+
+3. Freeze Map (FM)
+
+Ít người biết hơn visibility map.
+
+Page nào đã “frozen” hoàn toàn thì được đánh dấu
+
+Giảm chi phí VACUUM về sau
+
+giúp VACUUM skip page mà không cần đọc heap
+
+4. HOT Updates (Heap-Only Tuple Update)
+
+Công nghệ giảm index bloat và tăng write throughput.
+
+Update không phải luôn tạo index entries
+
+Tạo "HOT chains" trong cùng page
+
+Index pointers chỉ trỏ đến head tuple
+
+Pruning logic để chặt các chain dài
+
+Page pruning vs VACUUM vs autovacuum
+
+5. Old Snapshot Threshold
+
+Cơ chế để giới hạn các snapshot “quá cũ” gây bloat.
+
+Ngăn long-running SELECT giữ snapshot quá lâu
+
+Cho phép vacuum reclaim tuple sớm hơn
+
+Gần giống như "optimistic garbage collection"
+
+6. Serializable Snapshot Isolation (SSI)
+
+PostgreSQL implement SSI chứ không dùng locking truyền thống.
+
+SIREAD locks
+
+Dependency graph giữa transactions
+
+Dangerous structures (rw-conflicts)
+
+Serialization failures (40001 ERROR)
+
+Vì sao SSI hiệu quả hơn 2PL
+
+7. SLRU Subsystem
+
+Nơi thực sự lưu trữ commit state của XID.
+
+Gồm các module:
+
+CLOG / pg_xact — trạng thái commit/abort
+
+pg_subtrans — parent transaction (subtransactions)
+
+pg_multixact — MultiXact cho share locks
+
+pg_notify — async notifications
+
+pg_serial — dùng cho SSI
+
+Đây là phần MVCC deepest-level vì nó là “layer dưới hint bits”.
+
+8. Subtransactions và abort/cascade logic
+
+MVCC phải reasnol vì subtrans rất phức tạp.
+
+Khi dùng savepoint
+
+Subtrans có XID riêng
+
+Visibility xuyên subtrans/cascade
+
+Errors khi subtrans overflow (too many subtransactions)
+
+9. MultiXactId (share locks / key share)
+
+Postgres không dùng XID cho row-locks kiểu “shared lock”.
+
+MultiXact = (một tập XID)
+
+xmax có thể là multi-xact
+
+locking conflicts trong UPDATE/DELETE
+
+vacuum multi-xacts
+
+autovacuum cutoff liên quan MXID
+
+Nếu không hiểu multi-xact → rất khó debug deadlock/write conflicts.
+
+10. WAL interactions with MVCC
+
+MVCC không thể tách rời WAL:
+
+WAL logging tuple insert/update/delete
+
+Full page write & hint bits
+
+FPW không log hint bits
+
+How WAL ensures MVCC correctness
+
+WAL replay và tuple visibility trong recovery mode (hot standby)
+
+11. HOT pruning vs VACUUM pruning
+
+Khác nhau cực quan trọng nhưng 99% tài liệu không nói rõ:
+
+Pruning chỉ xảy ra khi page được đọc
+
+VACUUM chỉ reclaim chứ không prune HOT chain
+
+VACUUM có thể bỏ qua page nếu bit all-visible = 1
+
+HOT-pruning tạo nhiều anomaly thú vị về fragmentation
+
+12. Dead tuple recycling (Free Space Map – FSM)
+
+PostgreSQL không reuse tuple space trực tiếp, mà:
+
+Tách biệt FSM
+
+update/insert chọn page phù hợp từ FSM
+
+Vì sao VACUUM + FSM giúp giảm bloat
+
+Not MVCC theo định nghĩa hẹp, nhưng liên quan trực tiếp đến versioning.
+
+13. Index Tuple Visibility Rules
+
+Concept quan trọng nhưng ít người biết.
+
+Index entries luôn trỏ vào heap tuple head
+
+Tuple có thể dead nhưng index entry vẫn tồn tại
+
+VACUUM phải cleanup index bằng index vacuum
+
+Index-only scan phụ thuộc VM
+
+Index bloat liên quan MVCC dead versions
+
+14. Transaction Snapshots Internals
+
+Snapshot có các thành phần:
+
+xmin, xmax
+
+xip array (danh sách active XIDs)
+
+subxip array
+
+epoch + XID wraparound logic
+
+Special snapshots: historic snapshots (MVCC timetravel)
+
+15. Heap rewrites và MVCC
+
+Lệnh nào rewrite heap?
+
+VACUUM FULL
+
+ALTER TABLE … SET TABLESPACE
+
+CLUSTER
+
+pg_repack
+
+Tạo XID mới hoàn toàn, ảnh hưởng hint bits, visibility map…
+
+16. Replication và MVCC
+
+Logical replication:
+
+decode WAL → build logical rows
+
+Visibility rules: only committed tuples
+
+snapshot-building cho initial sync
+
+slot management
+
+Reorder buffer & commit ordering
+
+Physical replication:
+
+Hot standby dùng MVCC để allow read-only queries
+
+Conflicts với VACUUM
+
+MVCC phải phối hợp với recovery snapshot
+
+17. Conflicts và recovery conflicts (Hot Standby)
+
+Standby có thể bị kill transactions nếu:
+
+VACUUM conflict
+
+Snapshot conflict
+
+Buffer pin conflict
+
+Lock conflict
+
+Catalog conflict
+
+MVCC trên standby hoạt động khác với trên primary!
+
+18. Autovacuum Internals (MVCC-related)
+
+trigger thresholds
+
+worker scheduling
+
+anti-wraparound vacuum
+
+freeze strategy
+
+vac_work_mem ảnh hưởng page pruning
+
+skipping rules qua VM bit
+
+19. Performance pathologies liên quan MVCC
+
+Các lỗi khó chịu thường gặp:
+
+Long-running transactions → bloat cực nặng
+
+Idle in transaction → giữ snapshot → freeze/VM không hoạt động
+
+MultiXactID wraparound
+
+dead tuples trong index → index bloat
+
+hint bits không được set kịp → CLOG read storm
+
+frozen map không cập nhật → vacuum chậm
