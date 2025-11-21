@@ -399,23 +399,6 @@ Cả hai khách hàng đều mua thành công:
 
 Cả hai khách hàng đều mua thành công, và tồn kho cuối cùng là 3
 
-### **Skipping Locked Rows**
-
-Đối với một số tác vụ xử lý hàng đợi (queue processing) hoặc xử lý hàng loạt, bạn có thể muốn xử lý các hàng chưa bị khóa và bỏ qua các hàng hiện đang được xử lý bởi giao dịch khác
-
-SELECT * FROM job_queue WHERE status = 'pending' ORDER BY priority DESC FOR UPDATE SKIP LOCKED LIMIT 1;
-
-Lệnh này sẽ chọn hàng đầu tiên có trạng thái pending.
-
-Nếu hàng đó đang bị khóa bởi một giao dịch khác, PostgreSQL sẽ bỏ qua nó thay vì chờ (blocked).
-
-Điều này rất hữu ích trong kiến trúc Microservices hoặc Workers đa luồng
-- nơi nhiều tiến trình muốn lấy các công việc khác nhau từ cùng một hàng đợi mà không bị chặn lẫn nhau.
-
-Tóm lại:
-- khóa cấp hàng (như FOR UPDATE) 
-- hoặc cấp độ cô lập cao hơn (SERIALIZABLE) là cần thiết để xử lý các xung đột GHI-GHI và ngăn chặn Lost Update.
-
 ### **SELECT ... FOR SHARE**
 
 dùng để đọc dữ liệu đồng thời nhưng đồng thời khóa row cho các transaction khác.
@@ -444,4 +427,30 @@ Bước 3: Transaction C muốn update row
 
 Exclusive lock của C bị chặn vì row đang được MultiXact giữ khóa share.
 
+### **FOR NO KEY UPDATE**
+
+### **FOR KEY SHARE**
+
+### **Skipping Locked Rows**
+
+Đối với một số tác vụ xử lý hàng đợi (queue processing) hoặc xử lý hàng loạt, bạn có thể muốn xử lý các hàng chưa bị khóa và bỏ qua các hàng hiện đang được xử lý bởi giao dịch khác
+
+SELECT * FROM job_queue WHERE status = 'pending' ORDER BY priority DESC FOR UPDATE SKIP LOCKED LIMIT 1;
+
+Lệnh này sẽ chọn hàng đầu tiên có trạng thái pending.
+
+Nếu hàng đó đang bị khóa bởi một giao dịch khác, PostgreSQL sẽ bỏ qua nó thay vì chờ (blocked).
+
+Điều này rất hữu ích trong kiến trúc Microservices hoặc Workers đa luồng
+- nơi nhiều tiến trình muốn lấy các công việc khác nhau từ cùng một hàng đợi mà không bị chặn lẫn nhau.
+
+Tóm lại:
+- khóa cấp hàng (như FOR UPDATE) 
+- hoặc cấp độ cô lập cao hơn (SERIALIZABLE) là cần thiết để xử lý các xung đột GHI-GHI và ngăn chặn Lost Update.
+
+### **NOWAIT**
+
+Thay vì chờ lock giải phóng, transaction sẽ báo lỗi ngay lập tức nếu row bị khóa.
+
+Ví dụ: SELECT * FROM accounts WHERE id=1 FOR UPDATE NOWAIT;
 
