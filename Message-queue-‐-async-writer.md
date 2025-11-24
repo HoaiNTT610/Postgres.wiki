@@ -1,5 +1,7 @@
-Async Writer là một process hoặc thread chuyên đọc dữ liệu từ queue (bảng trong PostgreSQL) và ghi ra đích một cách bất đồng bộ.
+PostgreSQL có nhiều cơ chế built-in để xử lý message queue và async writing rất hiệu quả.
 
-PostgreSQL không phải một message broker chuyên dụng như RabbitMQ hay Kafka, nhưng bạn vẫn có thể dùng nó làm persistent queue
-'
-Sử dụng FOR UPDATE SKIP LOCKED + LISTEN/NOTIFY để Async Writer chạy hiệu quả mà không cần polling quá nhiều
+**Sử dụng bảng (table) như một message queue**
+
+Đây là cách đơn giản và phổ biến nhất.
+
+<img width="326" height="174" alt="image" src="https://github.com/user-attachments/assets/13812f41-437c-438a-a52c-db461c55efc2" />
