@@ -65,9 +65,35 @@ After inserting:
 pd_lower và pd_upper không chỉ là các con trỏ, mà là cơ chế thực hiện free-space management trong từng page.
 - free space trong page chính là: free_space = pd_upper - pd_lower
 
-Layout thực sự của 1 PostgreSQL heap page (8 KB)
+**Layout thực sự của 1 PostgreSQL heap page (8 KB)**
 
 <img width="718" height="407" alt="image" src="https://github.com/user-attachments/assets/88511c7f-9847-4da0-94c8-c653fa6dbed1" />
+
+pd_lower: đi từ dưới lên
+
+pd_upper: đi từ trên xuống
+
+Ví dụ: 
+- page size = 8192 bytes (chuẩn PostgreSQL)
+- Page header: 24 bytes
+- Mỗi ItemId (line pointer): 4 bytes
+
+Khi page mới được tạo: – page trống
+- pd_lower = 24       (header)
+- pd_upper = 8192
+- free_space = 8192 - 24 = 8168 bytes
+
+INSERT 1: tuple #1 size = 120 bytes
+- pd_upper = 8192 - 120 = 8072
+- pd_lower = 24 + 4 = 28 ---Thêm 1 line pointer → tăng pd_lower
+- free_space = pd_upper - pd_lower = 8072 - 28 = 8044 bytes
+
+INSERT 2: tuple #2 size = 200 bytes
+- pd_upper = 8072 - 200 = 7872
+- pd_lower = 28 + 4 = 32
+- free_space = 7872 - 32 = 7840 bytes
+
+
 
 
 **Reading Heap Tuples**
@@ -102,4 +128,33 @@ Sử dụng Tablespace để:
 Về mặt kỹ thuật, Tablespace hoạt động bằng cách tạo một liên kết tượng trưng (symbolic link) từ thư mục $PGDATA/pg_tblspc/<OID> trỏ đến thư mục vật lý bạn chỉ định (LOCATION).
 
 Khi PostgreSQL cần truy cập bảng hoặc chỉ mục trong Tablespace đó, nó theo liên kết tượng trưng này để tìm dữ liệu trên đĩa tương ứng.
+
+# **Page Layout Optimizer**
+
+Page Layout Optimizer không phải là một module độc lập với tên gọi này trong PostgreSQL. Đây là tập hợp các cơ chế và thuật toán trong Storage Engine giúp:
+- Tối ưu sử dụng không gian trong một page
+- Giảm fragmentation
+- Giảm I/O khi đọc page
+- Hỗ trợ HOT updates (Heap-Only Tuple)
+- Hỗ trợ VACUUM thu hồi space
+
+Cơ chế “optimizer” thực tế trong PostgreSQL
+
+INSERT
+- PostgreSQL tìm page có free space ≥ tuple size
+- Chọn page tối ưu (FSM) → tránh random I/O
+
+UPDATE
+- Nếu HOT update: đặt tuple mới cùng page
+- Nếu không đủ space → insert page khác, cắt cột HOT chain
+
+DELETE
+- Không xóa tuple vật lý ngay
+- Đánh dấu dead, VACUUM dọn dẹp
+- Giữ layout page ổn định
+
+VACUUM FULL / CLUSTER
+- Dồn toàn bộ tuples lên đầu page / segment
+- Giảm fragmentation
+- Tối ưu layout trên toàn database
 
