@@ -1,1 +1,47 @@
-123
+Introduction to Scalability in PostgreSQL
+- Horizontal vs. Vertical Scalability: Enhance PostgreSQL's capability by scaling up (enhancing server capacity) or scaling
+out (adding more servers).
+- Replication and Partitioning: Use replication for high availability and partitioning to manage large datasets efficiently.
+- Connection Pooling: Implement connection pooling with tools like PgBouncer to manage numerous concurrent connections
+efficiently.
+- Indexing Strategies: Optimize query performance in large datasets with appropriate indexing (B-tree, GIN, BRIN, etc.).
+- Configuration and Tuning: Adjust PostgreSQL configuration parameters (e.g., work_mem, shared_buffers) for optimal
+performance and scalabilit
+
+
+# **Horizontal Scaling: Distributing the Load**
+
+## **Read Replicas: Offloading Select Queries**
+
+Let’s say 80% of your database workload is read operations (SELECT queries). 
+- You can create read replicas – copies of your database that stay in sync with the primary but only serve read operations.
+
+<img width="844" height="795" alt="image" src="https://github.com/user-attachments/assets/cd4fd6f4-3f3f-4624-be45-b43882e13e5f" />
+
+## **Sharding: Dividing Your Data**
+
+Sharding divides your data across multiple independent database servers based on some logical division.
+
+Imagine our library has grown so large we split our collection:
+- Branch 1: Books with titles A-M
+- Branch 2: Books with titles N-Z
+
+Similarly, you might shard your user database by user_id ranges:
+- Shard 1: user_id 1-1,000,000
+- Shard 2: user_id 1,000,001-2,000,000
+
+### **Hot Shard**
+
+Vấn đề Hot Shard chủ yếu xuất phát từ việc chọn Khóa Phân mảnh (Shard Key) không phù hợp dẫn đến phân tán dữ liệu và tải trọng không đồng đều (uneven distribution):
+
+Dữ liệu Bị Lệch (Data Skew):
+- Xảy ra khi một dải giá trị Shard Key cụ thể (ví dụ: một country_code hoặc tenant_id đặc biệt) tương ứng với lượng lớn dữ liệu so với các giá trị khác.
+- Ví dụ: Nếu bạn Shard theo country_code và Shard A chứa US, Shard A sẽ có số lượng bản ghi lớn gấp nhiều lần Shard chứa VN hoặc LA, dẫn đến việc quản lý dữ liệu trên Shard A trở nên chậm chạp.
+
+Tải trọng Bị Lệch (Load Skew/Traffic Skew):
+- Xảy ra khi một Shard, dù có thể không chứa nhiều dữ liệu hơn, nhưng lại nhận được phần lớn truy vấn Đọc và Ghi.
+- Ví dụ: Trong một mạng xã hội, dữ liệu của một người dùng nổi tiếng (người có hàng triệu followers) có thể nằm trên một Shard. Mọi tương tác, bình luận, và lượt xem nhắm vào người này sẽ đổ dồn về Shard đó, khiến nó bị quá tải.
+
+Hot Shard không chỉ làm chậm chính nó mà còn ảnh hưởng đến toàn bộ kiến trúc:
+- Giảm Hiệu suất Toàn cục: Tốc độ phản hồi của bất kỳ truy vấn nào phải qua Hot Shard sẽ chậm, làm giảm Thông lượng (Throughput) chung của hệ thống.
+- Tiêu hao Tài nguyên: Shard nóng tiêu thụ CPU, RAM và IOPS (I/O Operations Per Second) đến mức giới hạn, trong khi các Shards khác lại hoạt động ở mức dưới tải. Đây là sự lãng phí tài nguyên.
