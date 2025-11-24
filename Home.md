@@ -62,6 +62,14 @@ After inserting:
 - The pd_lower changes to point to the second line pointer
 - the pd_upper to the second heap tuple
 
+pd_lower và pd_upper không chỉ là các con trỏ, mà là cơ chế thực hiện free-space management trong từng page.
+- free space trong page chính là: free_space = pd_upper - pd_lower
+
+Layout thực sự của 1 PostgreSQL heap page (8 KB)
+
+<img width="718" height="407" alt="image" src="https://github.com/user-attachments/assets/88511c7f-9847-4da0-94c8-c653fa6dbed1" />
+
+
 **Reading Heap Tuples**
 
 Two typical access methods:
