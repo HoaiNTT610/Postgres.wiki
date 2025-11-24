@@ -91,3 +91,7 @@ Sử dụng Tablespace để:
 - phân tán dữ liệu và chỉ mục qua nhiều đĩa hoặc hệ thống lưu trữ khác nhau. 
 - Điều này rất quan trọng để tối ưu hóa hiệu suất I/O và quản lý dung lượng.
 
+Về mặt kỹ thuật, Tablespace hoạt động bằng cách tạo một liên kết tượng trưng (symbolic link) từ thư mục $PGDATA/pg_tblspc/<OID> trỏ đến thư mục vật lý bạn chỉ định (LOCATION).
+
+Khi PostgreSQL cần truy cập bảng hoặc chỉ mục trong Tablespace đó, nó theo liên kết tượng trưng này để tìm dữ liệu trên đĩa tương ứng.
+
