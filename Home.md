@@ -85,3 +85,9 @@ For example, in Figure 1.6(b):
 
 **Tuning Parameters**
 
+# **Table space**
+
+Sử dụng Tablespace để:
+- phân tán dữ liệu và chỉ mục qua nhiều đĩa hoặc hệ thống lưu trữ khác nhau. 
+- Điều này rất quan trọng để tối ưu hóa hiệu suất I/O và quản lý dung lượng.
+
