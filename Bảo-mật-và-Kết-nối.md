@@ -1,9 +1,27 @@
-**Role Management:**
+# **Role Management:**
 
 - Quản lý người dùng, vai trò (Roles), 
 - và quyền hạn (Permissions - GRANT/REVOKE) theo mô hình Principle of Least Privilege.
 
-**Authentication Methods:** 
+**Mô hình Principle of Least Privilege(PoLP)**
+
+Để tuân thủ PoLP, bạn nên sử dụng Vai trò Nhóm (Group Roles):
+
+Tạo Vai trò Nhóm: 
+- Tạo các vai trò đại diện cho các cấp độ truy cập khác nhau (ví dụ: app_read_only, app_read_write, admin_schema).
+
+Cấp Quyền cho Vai trò Nhóm: 
+- Cấp các quyền cần thiết (GRANT) cho các vai trò nhóm này.
+
+Gán Người dùng vào Vai trò Nhóm: 
+- Gán các vai trò nhóm này cho người dùng thực tế (GRANT <vai_trò_nhóm> TO <người_dùng>).
+
+Lợi ích: Bạn chỉ cần thay đổi quyền của một Vai trò Nhóm, và tất cả người dùng thuộc nhóm đó sẽ nhận được cập nhật quyền mà không cần thay đổi từng người dùng.
+
+<img width="650" height="354" alt="image" src="https://github.com/user-attachments/assets/62b17614-3c19-4be0-befd-7d05f74985b1" />
+
+
+# **Authentication Methods:** 
 
 Cấu hình các phương thức xác thực (pg_hba.conf):
 
