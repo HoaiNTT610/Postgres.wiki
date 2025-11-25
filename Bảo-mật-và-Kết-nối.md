@@ -5,11 +5,19 @@
 
 **Authentication Methods:** 
 
-Cấu hình các phương thức xác thực (pg_hba.conf) như 
-- Trust, 
-- Peer, 
-- MD5, 
-- SCRAM-SHA-256, và hiểu sự khác biệt giữa chúng.
+Cấu hình các phương thức xác thực (pg_hba.conf):
+
+Trust: Máy chủ tự động tin cậy người dùng mà không cần mật khẩu hay bất kỳ kiểm tra nào khác. 
+
+Peer:
+- Chỉ hoạt động trên các kết nối Socket Unix cục bộ. 
+- Máy chủ lấy tên người dùng của hệ điều hành hiện tại của client và sử dụng nó làm tên người dùng database. 
+
+MD5: Yêu cầu mật khẩu 
+
+SCRAM-SHA-256: 
+- Yêu cầu mật khẩu
+- Sử dụng thuật toán băm mật khẩu mạnh SCRAM-SHA-256
 
 **SSL/TLS:**
 
@@ -20,3 +28,5 @@ Ví dụ: Thay vì host all all 0.0.0.0/0 md5, bạn sử dụng:
 hostssl all all 0.0.0.0/0 scram-sha-256
 
 (Sử dụng hostssl để chỉ cho phép kết nối qua SSL).
+
+Nếu không sử dụng SSL/TLS cho kết nối PostgreSQL, dữ liệu truyền tải giữa máy khách (client) và máy chủ (server) sẽ ở dạng văn bản thuần túy (plain text). Điều này dẫn đến những rủi ro bảo mật nghiêm trọng sau
