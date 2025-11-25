@@ -20,6 +20,16 @@ Lợi ích: Bạn chỉ cần thay đổi quyền của một Vai trò Nhóm, v�
 
 <img width="650" height="354" alt="image" src="https://github.com/user-attachments/assets/62b17614-3c19-4be0-befd-7d05f74985b1" />
 
+## **Row-Level Security (RLS) Policy**
+
+Đây là cơ chế bảo mật cấp cao nhất, cho phép bạn kiểm soát việc truy cập ở cấp độ hàng (row) của bảng.
+
+Chức năng: RLS cho phép bạn viết các chính sách (Policies) SQL để xác định hàng nào có thể được truy cập, chèn, cập nhật hoặc xóa bởi một vai trò cụ thể.
+
+Lợi ích PoLP: Đảm bảo một người dùng chỉ nhìn thấy dữ liệu thuộc về mình hoặc thuộc đơn vị của mình, ngay cả khi họ có quyền SELECT trên toàn bộ bảng.
+
+<img width="333" height="110" alt="image" src="https://github.com/user-attachments/assets/9535d3d3-2bff-419b-9b5f-511be2e23a3a" />
+
 
 # **Authentication Methods:** 
 
