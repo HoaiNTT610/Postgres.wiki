@@ -19,6 +19,9 @@ SCRAM-SHA-256:
 - Yêu cầu mật khẩu
 - Sử dụng thuật toán băm mật khẩu mạnh SCRAM-SHA-256
 
+<img width="643" height="294" alt="image" src="https://github.com/user-attachments/assets/679d18c5-5f25-4654-8c10-24e4190e69e4" />
+
+
 **SSL/TLS:**
 
 Thiết lập kết nối bảo mật bằng SSL/TLS để mã hóa dữ liệu truyền tải giữa client và server.
