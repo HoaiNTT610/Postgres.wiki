@@ -22,7 +22,7 @@ SCRAM-SHA-256:
 <img width="643" height="294" alt="image" src="https://github.com/user-attachments/assets/679d18c5-5f25-4654-8c10-24e4190e69e4" />
 
 
-**SSL/TLS:**
+# **SSL/TLS:**
 
 Thiết lập kết nối bảo mật bằng SSL/TLS để mã hóa dữ liệu truyền tải giữa client và server.
 
@@ -33,3 +33,6 @@ hostssl all all 0.0.0.0/0 scram-sha-256
 (Sử dụng hostssl để chỉ cho phép kết nối qua SSL).
 
 Nếu không sử dụng SSL/TLS cho kết nối PostgreSQL, dữ liệu truyền tải giữa máy khách (client) và máy chủ (server) sẽ ở dạng văn bản thuần túy (plain text). Điều này dẫn đến những rủi ro bảo mật nghiêm trọng sau
+
+**Cấu hình trên Máy chủ PostgreSQL**
+
