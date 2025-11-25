@@ -3,6 +3,33 @@
 - Quản lý người dùng, vai trò (Roles), 
 - và quyền hạn (Permissions - GRANT/REVOKE) theo mô hình Principle of Least Privilege.
 
+**Quản lý người dùng, vai trò (Roles)**
+
+Các Thuộc Tính (Options) Quan trọng của Role
+
+LOGIN:
+- Cho phép role kết nối với cơ sở dữ liệu (tức là nó là một "người dùng" thực sự).
+- Role không có LOGIN thường được dùng làm nhóm.
+
+SUPERUSER:
+- Cấp cho role tất cả các đặc quyền (quyền hạn cao nhất), bỏ qua tất cả các kiểm tra quyền hạn.
+
+CREATEDB:
+- Cho phép role tạo cơ sở dữ liệu mới.
+
+CREATEROLE:
+- Cho phép role tạo, sửa đổi và xóa các role khác.
+
+INHERIT / NOINHERIT:
+- Mặc định là INHERIT. Role có thể kế thừa các quyền hạn của các role mà nó là thành viên.
+- Nếu là NOINHERIT, role phải tự mình được cấp các quyền hạn đó.
+
+CONNECTION LIMIT số:
+- Giới hạn số lượng kết nối đồng thời mà role này có thể tạo.
+
+VALID UNTIL 'thời_gian':
+- Đặt thời điểm mà mật khẩu hoặc role không còn hợp lệ nữa.
+
 **Mô hình Principle of Least Privilege(PoLP)**
 
 Để tuân thủ PoLP, bạn nên sử dụng Vai trò Nhóm (Group Roles):
