@@ -46,25 +46,6 @@ Inside a data file (heap table, index, free space map, and visibility map), it i
 
 <img width="815" height="359" alt="image" src="https://github.com/user-attachments/assets/7678cf0f-a81a-4353-9bfc-6a983ab153cc" />
 
-**Writing and Reading Tuples**
-
-**Writing Heap Tuples**
-
-<img width="797" height="176" alt="image" src="https://github.com/user-attachments/assets/b77ee774-22f8-4068-8aee-eeeb8c66d228" />
-
-Before inserting: contains just one heap tuple
-- The pd_lower: points to the first line pointer
-- the pd_upper point to the first heap tuple
-
-After inserting: 
-- the second tuple is placed after the first one
-- The second line pointer is appended to the first one, and it points to the second tuple
-- The pd_lower changes to point to the second line pointer
-- the pd_upper to the second heap tuple
-
-pd_lower và pd_upper không chỉ là các con trỏ, mà là cơ chế thực hiện free-space management trong từng page.
-- free space trong page chính là: free_space = pd_upper - pd_lower
-
 **Layout thực sự của 1 PostgreSQL heap page (8 KB)**
 
 <img width="718" height="407" alt="image" src="https://github.com/user-attachments/assets/88511c7f-9847-4da0-94c8-c653fa6dbed1" />
