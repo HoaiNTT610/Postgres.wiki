@@ -74,26 +74,6 @@ INSERT 2: tuple #2 size = 200 bytes
 - pd_lower = 28 + 4 = 32
 - free_space = 7872 - 32 = 7840 bytes
 
-
-
-
-**Reading Heap Tuples**
-
-Two typical access methods:
-
-Sequential scan – It reads all tuples in all pages sequentially by scanning all line pointers in each page
-
-B-tree index scan:
-- It reads an index file (which is composed of an index key and a TID that points to the target heap tuple)
-- If the index tuple with the key that you are looking for has been found, PostgreSQL reads the desired heap tuple using the obtained TID value.
-
-<img width="696" height="496" alt="image" src="https://github.com/user-attachments/assets/7a5a0ed4-c4f3-4b71-aea5-f2b1315bcd23" />
-
-For example, in Figure 1.6(b):
-- the TID value of the obtained index tuple is ‘(block = 7, Offset = 2)’. 
-- This means that the target heap tuple is the 2nd tuple in the 7th page within the table
-- so PostgreSQL can read the desired heap tuple without unnecessary scanning in the pages.
-
 # **Database Performance**
 
 <img width="1006" height="555" alt="image" src="https://github.com/user-attachments/assets/e7b57a8f-0fa3-453c-979b-dfa66941cc41" />
@@ -112,7 +92,9 @@ Khi PostgreSQL cần truy cập bảng hoặc chỉ mục trong Tablespace đó,
 
 # **Page Layout Optimizer**
 
-Page Layout Optimizer không phải là một module độc lập với tên gọi này trong PostgreSQL. Đây là tập hợp các cơ chế và thuật toán trong Storage Engine giúp:
+Page Layout Optimizer không phải là một module độc lập với tên gọi này trong PostgreSQL. 
+
+Đây là tập hợp các cơ chế và thuật toán trong Storage Engine giúp:
 - Tối ưu sử dụng không gian trong một page
 - Giảm fragmentation
 - Giảm I/O khi đọc page
