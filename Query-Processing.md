@@ -2,16 +2,6 @@ https://www.interdb.jp/pg/pgsql03/01.html
 
 <img width="356" height="447" alt="image" src="https://github.com/user-attachments/assets/18b558c0-464a-4fa7-b3e5-456892bb4ff3" />
 
-**Rewriter**
-
-Ví dụ:
-
-<img width="770" height="71" alt="image" src="https://github.com/user-attachments/assets/ac3b1d26-a482-45e0-afb9-302ebc3ee2ac" />
-
-When a query that contains a view: SELECT * FROM employees_list;
-
-<img width="781" height="297" alt="image" src="https://github.com/user-attachments/assets/ef2a84ee-0d60-440d-b501-cc5b28bc771c" />
-
 
 # **Cost Estimation in Single-Table Query**
 
@@ -68,7 +58,7 @@ The start-up cost of the index scan is the cost of reading the index pages to ac
 
 It is defined by the following equation:
 
-<img width="688" height="34" alt="image" src="https://github.com/user-attachments/assets/5b9fc149-fac9-4b79-941a-1590ce354959" />
+<img width="688" height="34" alt="image" src="https://github.com/user-attachments/assets/d4d3f1f8-9427-4e36-9ad6-9deca4df7620" />
 
 - Hindex  is the height of the index tree
 - Nindex,page  and  Nindex,tuple   :   SELECT relpages, reltuples FROM pg_class WHERE relname = 'tbl_data_idx';
