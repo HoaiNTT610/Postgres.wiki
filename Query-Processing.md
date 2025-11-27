@@ -346,11 +346,6 @@ Note that, in this example, 70% of the tuples of the outer table have been proce
 
 ### **Index Scans in Hash Join**
 
-## **Join Access Paths and Join Nodes**
-
-### **Join Access Paths**
-
-### **Join Nodes**
 
 # **Creating the Plan Tree of Multiple-Table Query**
 
