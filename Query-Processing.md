@@ -186,11 +186,13 @@ PostgreSQL internally provides a temporary tuple storage module for materializin
 Materialize:
 - the start-up cost is 0
 - The run cost is defined by the following equation: 
+
 <img width="375" height="38" alt="image" src="https://github.com/user-attachments/assets/d70a597a-640e-4cfe-8184-0783c781ce30" />
 
 (Materialized) Nested Loop:
 - the start-up cost is 0
-- The run cost is
+- The run cost is:
+
 <img width="591" height="74" alt="image" src="https://github.com/user-attachments/assets/f0e29aab-e01e-4e84-b9b4-45624d23b933" />
 
 ### **Indexed Nested Loop Join**
