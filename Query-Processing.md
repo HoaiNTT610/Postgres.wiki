@@ -127,4 +127,113 @@ Figure 3.16 illustrates how the sort processing works.
 
 <img width="800" height="248" alt="image" src="https://github.com/user-attachments/assets/9e256c35-68df-4319-b2fb-1b72f2980429" />
 
+From the Executor’s perspective, it starts a SortNode, runs a SeqScan within the SortNode to obtain tuples sequentially, and then sorts these tuples in memory (work_mem).
+
+### **Scanning Functions**
+
+data tuples are stored in 8KB physical blocks.
+
+To access a single data tuple, the Executor must traverse many layers
+- such as Buffer Manage
+- such as Concurrency Control
+
+the access method differs depending on whether the data block belongs to a table or an index
+
+### **Temporary Files**
+
+Although the executor uses the work_men and temp_buffers, which are allocated in the memory, for query processing, it uses temporary files if the processing cannot be performed within the memory alone
+
+## **Aggregate Functions**
+
+Figure 3.18 orverviews how the aggregate function is processed.
+
+<img width="679" height="260" alt="image" src="https://github.com/user-attachments/assets/fa787b87-a055-4b26-bf6e-4403e3c26039" />
+
+# **Join Operations**
+
+## **Nested Loop Join**
+
+The nested loop join does not need any start-up operation, so the start-up cost is 0
+
+The run cost of the nested loop join is proportional to the product of the sizes of the outer and inner tables
+
+<img width="793" height="34" alt="image" src="https://github.com/user-attachments/assets/855217e5-161b-4c8e-b318-3cdc6bf074f3" />
+
+Couter and Cinner are the scanning costs of the outer table and the inner table, respectively.
+
+<img width="604" height="183" alt="image" src="https://github.com/user-attachments/assets/39e2163d-68f5-410b-93ef-6c429365b6f3" />
+
+### **Materialized Nested Loop Join**
+
+The nested loop join described above has to scan all the tuples of the inner table whenever each tuple of the outer table is read. 
+
+Since scanning the entire inner table for each outer table tuple is a costly process, PostgreSQL supports the materialized nested loop join to reduce the total scanning cost of the inner table.
+
+Before running a nested loop join, the executor writes the inner table tuples to the work_mem or a temporary file by scanning the inner table once using the temporary tuple storage module described in  below.
+
+This has the potential to process the inner table tuples more efficiently than using the buffer manager, especially if at least all the tuples are written to work_mem.
+
+Figure 3.20 illustrates how the materialized nested loop join performs. Scanning materialized tuples is internally called rescan.
+
+<img width="811" height="269" alt="image" src="https://github.com/user-attachments/assets/cdc6317e-bf0c-46e1-abee-84565b91ab49" />
+
+PostgreSQL internally provides a temporary tuple storage module for materializing tables, creating batches in hybrid hash join and so on. This module is composed of the functions defined in [tuplestore.c](https://github.com/postgres/postgres/blob/master/src/backend/utils/sort/tuplestore.c), and they store and read a sequence of tuples to/from work_mem or temporary files. The decision of whether to use the work_mem or temporary files depends on the total size of the tuples to be stored.
+
+Materialize:
+- the start-up cost is 0
+- The run cost is defined by the following equation: 
+<img width="375" height="38" alt="image" src="https://github.com/user-attachments/assets/d70a597a-640e-4cfe-8184-0783c781ce30" />
+
+(Materialized) Nested Loop:
+- the start-up cost is 0
+- The run cost is
+<img width="591" height="74" alt="image" src="https://github.com/user-attachments/assets/f0e29aab-e01e-4e84-b9b4-45624d23b933" />
+
+### **Indexed Nested Loop Join**
+
+If there is an index on the inner table that can be used to look up the tuples satisfying the join condition for each tuple of the outer table, the planner will consider using this index for directly searching the inner table tuples instead of sequential scanning. This variation is called indexed nested loop join; see Figure 3.21. Despite the name, this algorithm can process all the tuples of the outer table in a single loop, so it can perform the join operation efficiently.
+
+<img width="777" height="284" alt="image" src="https://github.com/user-attachments/assets/74c70af4-343b-472e-b35f-f69fb262e910" />
+
+### **Other Variations**
+
+If there is an index of the outer table and its attributes are involved in the join condition, it can be used for index scanning instead of the sequential scan of the outer table. In particular, if there is an index whose attribute can be used as an access predicate in the WHERE clause, the search range of the outer table is narrowed. This can drastically reduce the cost of the nested loop join.
+
+PostgreSQL supports three variations of the nested loop join with an outer index scan. See Figure 3.22.
+
+<img width="794" height="162" alt="image" src="https://github.com/user-attachments/assets/61e8a4d3-2e0b-4a2d-b918-5b8888566ae2" />
+
+## **Merge Join**
+
+### **Materialized Merge Join**
+
+### **Other Variations**
+
+## **Hash Join**
+
+### **In-Memory Hash Join**
+
+### **Hybrid Hash Join with Skew**
+
+### **Index Scans in Hash Join**
+
+## **Join Access Paths and Join Nodes**
+
+### **Join Access Paths**
+
+### **Join Nodes**
+
+# **Creating the Plan Tree of Multiple-Table Query**
+
+## **Preprocessing**
+
+## **Getting the Cheapest Path**
+
+### **Processing in Level 1**
+
+### **Processing in Level 2**
+
+## **Getting the Cheapest Path of a Triple-Table Query**
+
+# **Parallel Query**
 
