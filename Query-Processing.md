@@ -23,8 +23,7 @@ In PostgreSQL, there are three kinds of costs:
 The total cost is the sum of the start-up and run costs, so only the start-up and run costs are independently estimated.
 
 The start-up cost is the cost expended before the first tuple is fetched. 
-
-For example, the start-up cost of the index scan node is the cost of reading index pages to access the first tuple in the target table.
+- For example, the start-up cost of the index scan node is the cost of reading index pages to access the first tuple in the target table.
 
 The run cost is the cost of fetching all tuples.
 
