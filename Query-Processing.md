@@ -69,7 +69,7 @@ The run cost of the index scan is the sum of the CPU costs and the I/O (input/ou
 
 <img width="711" height="29" alt="image" src="https://github.com/user-attachments/assets/b0df5640-b392-4ecd-8e29-8dbd9d8231be" />
 
-If the Index-Only Scans, which is described in Section 7.2, can be applied, ’table cpu cost’ and  ’table IO cost’ are not estimated.
+- If the Index-Only Scans, ’table cpu cost’ and  ’table IO cost’ are not estimated.
 
 The first three costs (i.e., index CPU cost, table CPU cost, and index I/O cost) are shown below:
 
