@@ -68,6 +68,11 @@ The start-up cost of the index scan is the cost of reading the index pages to ac
 
 It is defined by the following equation:
 
+<img width="688" height="34" alt="image" src="https://github.com/user-attachments/assets/5b9fc149-fac9-4b79-941a-1590ce354959" />
+
+- Hindex  is the height of the index tree
+- Nindex,page  and  Nindex,tuple   :   SELECT relpages, reltuples FROM pg_class WHERE relname = 'tbl_data_idx';
+
 **Run Cost**
 
 The run cost of the index scan is the sum of the CPU costs and the I/O (input/output) costs of both the table and the index:
