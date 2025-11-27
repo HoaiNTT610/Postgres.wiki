@@ -71,17 +71,13 @@ The run cost of the index scan is the sum of the CPU costs and the I/O (input/ou
 
 - If the Index-Only Scans, ’table cpu cost’ and  ’table IO cost’ are not estimated.
 
-The first three costs (i.e., index CPU cost, table CPU cost, and index I/O cost) are shown below:
-
 <img width="700" height="83" alt="image" src="https://github.com/user-attachments/assets/f32d9f9f-0900-4be1-8f2d-a23f6f51997e" />
 
-[cpu_index_tuple_cost] and [random_page_cost] are set in the postgresql.conf file. The defaults are 0.005 and 4.0.
+[cpu_index_tuple_cost] and [random_page_cost] are set in the postgresql.conf file
 
-qual_op_cost
- is, roughly speaking, the cost of evaluating the index predicate. The default is 0.0025.
+qual_op_cost is, roughly speaking, the cost of evaluating the index predicate
 
-Selectivity
- is the proportion of the search range of the index that satisfies the WHERE clause, it is a floating-point number from 0 to 1.
+Selectivity is the proportion of the search range of the index that satisfies the WHERE clause, it is a floating-point number from 0 to 1.
 - (Selectivity × Ntuple) means the number of the table tuples to be read;
 - ( Selectivity × Nindex,page) means the number of the index pages to be read.
 
