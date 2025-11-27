@@ -211,9 +211,20 @@ PostgreSQL supports three variations of the nested loop join with an outer index
 
 ## **Merge Join**
 
+<img width="807" height="224" alt="image" src="https://github.com/user-attachments/assets/bd16d00d-bd61-4815-8a10-5a1b308558db" />
+
 ### **Materialized Merge Join**
 
+Same as in the nested loop join, the merge join also supports the materialized merge join to materialize the inner table to make the inner table scan more efficient.
+
+<img width="813" height="261" alt="image" src="https://github.com/user-attachments/assets/f1468d33-e54e-460f-b26d-2cbde2ba65b5" />
+
 ### **Other Variations**
+
+Similar to the nested loop join, the merge join in PostgreSQL also has variations based on which the index scanning of the outer table can be carried out.
+
+<img width="839" height="262" alt="image" src="https://github.com/user-attachments/assets/73e58f3e-f269-4fb8-aad7-adab7784922f" />
+
 
 ## **Hash Join**
 
