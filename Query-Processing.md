@@ -44,7 +44,21 @@ In the sequential scan, the start-up cost is equal to 0, and the run cost is def
 - [cpu_operator_cost] is set in the postgresql.conf file
 - Ntuple and Npage are the numbers of all tuples and all pages of this table: SELECT relpages, reltuples FROM pg_class WHERE relname = 'tbl';
 
+seq_page_cost
+- Đây là chi phí ước tính để tải một disk page vào bộ nhớ khi thực hiện một sequential scan.
+- Nó đại diện cho chi phí I/O (Input/Output) của việc đọc dữ liệu từ đĩa một cách liên tục
+
+cpu_tuple_cost
+- Đây là chi phí ước tính để xử lý mỗi hàng (tuple)
+- Nó đại diện cho chi phí CPU cần thiết để xử lý một hàng dữ liệu đã nằm trong bộ nhớ, bao gồm việc kiểm tra điều kiện WHERE trên hàng đó
+
+cpu_operator_cost
+- Đây là chi phí ước tính để thực hiện mỗi toán tử (operator) hoặc hàm trong một truy vấn (ví dụ: các phép so sánh =, >, các hàm toán học, v.v.).
+- Nó đại diện cho chi phí CPU để thực hiện các phép tính và logic trong truy vấn
+
+
 <img width="696" height="234" alt="image" src="https://github.com/user-attachments/assets/8ce81e9b-d8be-4aca-9a4a-34211ac07f4c" />
+
 
 ## **Index Scan**
 
