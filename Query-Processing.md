@@ -242,10 +242,11 @@ The in-memory hash join has two phases: the build and the probe phases.
 - In this example, the batch has 8 buckets
 
 (2) Insert the first tuple of the inner table into the corresponding bucket of the batch.
-- 1. Calculate the hash-key of the first tuple’s attribute that is involved in the join condition.
-In this example, the hash-key of the attribute ‘attr1’ of the first tuple is calculated using the built-in hash function because the WHERE clause is ‘inner.attr1 = outer.attr2’.
-- 2. Insert the first tuple into the corresponding bucket.
-Assume that the hash-key of the first tuple is ‘0x000…001’ by binary notatio, which means the last three bits are ‘001’. In this case, this tuple is inserted into the bucket whose key is ‘001’.
+- 1.Calculate the hash-key of the first tuple’s attribute that is involved in the join condition.
+- In this example, the hash-key of the attribute ‘attr1’ of the first tuple, because the WHERE clause is ‘inner.attr1 = outer.attr2’.
+- 2.Insert the first tuple into the corresponding bucket.
+- Assume that the hash-key of the first tuple is ‘0x000…001’, the last three bits are ‘001’. 
+- In this case, this tuple is inserted into the bucket whose key is ‘001’.
 
 In this document, this insertion operation to build a batch is represented by this operator: ⊕
 
@@ -254,25 +255,27 @@ In this document, this insertion operation to build a batch is represented by th
 <img width="529" height="276" alt="image" src="https://github.com/user-attachments/assets/b53c8066-a5e8-40eb-9d53-17d5e5f451c9" />
 
 (4) Probe the first tuple of the outer table.
-- 1. Calculate the hash key of the first tuple’s attribute that is involved in the join condition of the outer table.
-In this example, assume that the hash-key of the first tuple’s attribute ‘attr2’ is ‘0x000…100’; that is, the last three bits are ‘100’.
-- 2. Compare the first tuple of the outer table with the inner tuples in the batch and join tuples if the join condition is satisfied.
-Because the last three bits of the hash-key of the first tuple are ‘100’, the executor retrieves the tuples belonging to the bucket whose key is ‘100’ and compares both values of the respective attributes of the tables specified by the join condition (defined by the WHERE clause).
-If the join condition is satisfied, the first tuple of the outer table and the corresponding tuple of the inner table will be joined. Otherwise, the executor does nothing.
+- 1.Calculate the hash key of the first tuple’s attribute that is involved in the join condition of the outer table.
+- In this example, assume that the hash-key of the first tuple’s attribute ‘attr2’ is ‘0x000…100’; 
+- the last three bits are ‘100’.
+- 2.Compare the first tuple of the outer table with the inner tuples in the batch and join tuples if the join condition is satisfied.
+- Because the last three bits of the hash-key of the first tuple are ‘100’, the executor retrieves the tuples belonging to the bucket whose key is ‘100’ and compares both values of the respective attributes of the tables specified by the join condition (defined by the WHERE clause).
+- If the join condition is satisfied, the first tuple of the outer table and the corresponding tuple of the inner table will be joined. 
+- Otherwise, the executor does nothing.
+- In this example, the bucket whose key is ‘100’ has Tuple_C. 
+- If the attr1 of Tuple_C is equal to the attr2 of the first tuple (Tuple_W), then Tuple_C and Tuple_W will be joined and saved to memory or a temporary file.
 
-In this example, the bucket whose key is ‘100’ has Tuple_C. If the attr1 of Tuple_C is equal to the attr2 of the first tuple (Tuple_W), then Tuple_C and Tuple_W will be joined and saved to memory or a temporary file.
-
-In this document, such operation to probe a batch is represented by the operator:  
-⊗
+In this document, such operation to probe a batch is represented by the operator: ⊗
  
 (5) Probe the remaining tuples of the outer table.
 
 
 ### **Hybrid Hash Join with Skew**
 
-When the tuples of the inner table cannot be stored in one batch in work_mem, PostgreSQL uses the hybrid hash join with the skew algorithm, which is a variation based on the hybrid hash join.
+When the tuples of the inner table cannot be stored in one batch in work_mem
+- PostgreSQL uses the hybrid hash join with the skew algorithm, which is a variation based on the hybrid hash join.
 
-In the first build and probe phases, PostgreSQL prepares multiple batches
+In the **first build and probe phases**, PostgreSQL prepares multiple batches
 
 At this stage
 - only one batch is allocated in work_mem
@@ -281,9 +284,15 @@ At this stage
 
 <img width="431" height="322" alt="image" src="https://github.com/user-attachments/assets/c3965f98-1233-40b3-90c2-f4b1f4056190" />
 
-In the hybrid hash join, the build and probe phases are performed the same number of times as the number of batches, because the inner and outer tables are stored in the same number of batches. In the first round of the build and probe phases, not only is every batch created, but also the first batches of both the inner and the outer tables are processed. On the other hand, the processing of the second and subsequent rounds needs writing and reloading to/from the temporary files, so these are costly processes. Therefore, PostgreSQL also prepares a special batch called skew to process many tuples more efficiently in the first round.
+In the hybrid hash join
+- the build and probe phases are performed the same number of times as the number of batches, because the inner and outer tables are stored in the same number of batches. 
+- In the first round of the build and probe phases, not only is every batch created, but also the first batches of both the inner and the outer tables are processed. 
+- On the other hand, the processing of the second and subsequent rounds needs writing and reloading to/from the temporary files, so these are costly processes. 
+- Therefore, PostgreSQL also prepares a special batch called skew to process many tuples more efficiently in the first round.
 
-The skew batch stores the inner table tuples that will be joined with the outer table tuples whose MCV values of the attribute involved in the join condition are relatively large. However, this explanation may not be easy to understand, so it will be explained using a specific example.
+The skew batch stores the inner table tuples that will be joined with the outer table tuples whose MCV values of the attribute involved in the join condition are relatively large. 
+
+However, this explanation may not be easy to understand, so it will be explained using a specific example.
 
 Assume that there are two tables: customers and purchase_history.
 - The customers’ table has two attributes: ’name’ and ‘address’.
@@ -291,21 +300,24 @@ Assume that there are two tables: customers and purchase_history.
 - The customers’ table has 10,000 rows, and the purchase_history table has 1,000,000 rows.
 - The top 10% customers have purchased 70% of all items.
 
-If the customers’ table is inner and the purchase_history is outer, the top 10% of customers are stored in the skew batch using the MCV values of the purchase_history table. Note that the outer table’s MCV values are referenced to insert the inner table tuples into the skew batch. In the probe phase of the first round, 70% of the tuples of the outer table (purchase_history) will be joined with the tuples stored in the skew batch. This way, the more non-uniform the distribution of the outer table, the more tuples of the outer table can be processed in the first round.
+If the customers’ table is inner and the purchase_history is outer, the top 10% of customers are stored in the skew batch using the MCV values of the purchase_history table. 
+- Note that the outer table’s MCV values are referenced to insert the inner table tuples into the skew batch. 
+- In the probe phase of the first round, 70% of the tuples of the outer table (purchase_history) will be joined with the tuples stored in the skew batch. - This way, the more non-uniform the distribution of the outer table, the more tuples of the outer table can be processed in the first round.
 
 <img width="850" height="320" alt="image" src="https://github.com/user-attachments/assets/01d1a663-f419-4545-ac48-91dcbfde4a62" />
 
 (1) Create a batch and a skew batch on work_mem.
 
 (2) Create temporary batch files for storing the inner table tuples.
-In this example, three batch files are created because the inner table will be divided into four batches.
+- In this example, three batch files are created because the inner table will be divided into four batches.
 
 (3) Perform the build operation for the first tuple of the inner table.
-The detail are described below:
 
-If the first tuple should be inserted into the skew batch, do so. Otherwise, proceed to 2.
-In the example explained above, if the first tuple is one of the top 10% customers, it is inserted into the skew batch.
-Calculate the hash key of the first tuple and then insert it into the corresponding batch.
+The detail are described below:
+- If the first tuple should be inserted into the skew batch, do so. Otherwise, proceed to 2.
+- In the example explained above, if the first tuple is one of the top 10% customers, it is inserted into the skew batch.
+- Calculate the hash key of the first tuple and then insert it into the corresponding batch.
+
 (4) Perform the build operation for the remaining tuples of the inner table.
 
 <img width="800" height="215" alt="image" src="https://github.com/user-attachments/assets/34456242-b383-44fb-8a08-540a4f13c725" />
@@ -313,15 +325,16 @@ Calculate the hash key of the first tuple and then insert it into the correspond
 (5) Create temporary batch files for storing the outer table tuples.
 
 (6) If the MCV value of the first tuple is large, perform a probe operation with the skew batch. Otherwise, proceed to (7).
-In the example explained above, if the first tuple is the purchase data of the top 10% customers, it is compared with the tuples in the skew batch.
+- In the example explained above, if the first tuple is the purchase data of the top 10% customers, it is compared with the tuples in the skew batch.
 
 (7) Perform the probe operation of the first tuple.
-Depending on the hash-key value of the first tuple, the following process is performed:
 
-If the first tuple belongs to Batch_0, perform the probe operation.
-Otherwise, insert into the corresponding batch.
+Depending on the hash-key value of the first tuple, the following process is performed:
+- If the first tuple belongs to Batch_0, perform the probe operation.
+- Otherwise, insert into the corresponding batch.
+
 (8) Perform the probe operation from the remaining tuples of the outer table.
-Note that, in this example, 70% of the tuples of the outer table have been processed by the skew in the first round without writing and reading to/from temporary files.
+- Note that, in this example, 70% of the tuples of the outer table have been processed by the skew in the first round without writing and reading to/from temporary files.
 
 <img width="823" height="238" alt="image" src="https://github.com/user-attachments/assets/416add96-493a-4719-b1a7-f9461e1de90b" />
 
