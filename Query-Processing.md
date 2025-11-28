@@ -48,7 +48,7 @@ cpu_operator_cost
 
 **Start-Up Cost**
 
-The start-up cost of the index scan is the cost of reading the index pages to access the first tuple in the target table. 
+The start-up cost: is the cost of reading the index pages to access the first tuple in the target table. 
 
 It is defined by the following equation:
 
@@ -59,7 +59,7 @@ It is defined by the following equation:
 
 **Run Cost**
 
-The run cost of the index scan is the sum of the CPU costs and the I/O (input/output) costs of both the table and the index:
+The run cost: is the sum of the CPU costs and the I/O (input/output) costs of both the table and the index:
 
 <img width="711" height="29" alt="image" src="https://github.com/user-attachments/assets/b0df5640-b392-4ecd-8e29-8dbd9d8231be" />
 
