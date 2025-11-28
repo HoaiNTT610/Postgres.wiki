@@ -39,6 +39,7 @@ cpu_operator_cost
 - Đây là chi phí ước tính để thực hiện mỗi toán tử (operator) hoặc hàm trong một truy vấn (ví dụ: các phép so sánh =, >, các hàm toán học, v.v.).
 - Nó đại diện cho chi phí CPU để thực hiện các phép tính và logic trong truy vấn
 
+**Ex:**
 
 <img width="696" height="234" alt="image" src="https://github.com/user-attachments/assets/8ce81e9b-d8be-4aca-9a4a-34211ac07f4c" />
 
