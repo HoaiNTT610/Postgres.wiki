@@ -6,22 +6,15 @@ https://www.interdb.jp/pg/pgsql03/01.html
 # **Cost Estimation in Single-Table Query**
 
 In PostgreSQL, there are three kinds of costs: 
-- start-up, 
-- run 
-- and total. 
+- start-up: is the cost expended before the first tuple is fetched.  
+- run: is the cost of fetching all tuples. 
+- and total: is the sum of the start-up and run costs
 
-The total cost is the sum of the start-up and run costs, so only the start-up and run costs are independently estimated.
-
-The start-up cost is the cost expended before the first tuple is fetched. 
-- For example, the start-up cost of the index scan node is the cost of reading index pages to access the first tuple in the target table.
-
-The run cost is the cost of fetching all tuples.
-
-The total cost is the sum of the costs of both start-up and run costs.
+Ex: the start-up cost: 0.00 and total cost: 145.00
 
 <img width="509" height="107" alt="image" src="https://github.com/user-attachments/assets/36da9313-e661-481d-b4b0-704c4a9f3ff3" />
 
-the start-up and total costs are 0.00 and 145.00
+
 
 ## **Sequential Scan**
 
