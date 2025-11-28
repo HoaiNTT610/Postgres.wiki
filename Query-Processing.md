@@ -18,14 +18,14 @@ Ex: the start-up cost: 0.00 and total cost: 145.00
 
 ## **Sequential Scan**
 
-In the sequential scan, the start-up cost is equal to 0, and the run cost is defined by the following equation:
+**the start-up cost is 0**
+
+and **the run cost** is defined by the following equation:
 
 <img width="725" height="71" alt="image" src="https://github.com/user-attachments/assets/4e29bddc-76e9-4eea-9d7b-04c01ff8dddc" />
 
-- [seq_page_cost] is set in the postgresql.conf file
-- [cpu_tuple_cost] is set in the postgresql.conf file
-- [cpu_operator_cost] is set in the postgresql.conf file
-- Ntuple and Npage are the numbers of all tuples and all pages of this table: SELECT relpages, reltuples FROM pg_class WHERE relname = 'tbl';
+- [seq_page_cost], [cpu_tuple_cost] and [cpu_operator_cost] :  are set in the postgresql.conf file
+- Ntuple and Npage : SELECT relpages, reltuples FROM pg_class WHERE relname = 'tbl';
 
 seq_page_cost
 - Đây là chi phí ước tính để tải một disk page vào bộ nhớ khi thực hiện một sequential scan.
