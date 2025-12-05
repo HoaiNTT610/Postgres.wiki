@@ -32,6 +32,12 @@ A tablespace is an additional data area outside the base directory
 
 <img width="721" height="412" alt="image" src="https://github.com/user-attachments/assets/50ae4613-6de4-48b5-bc6a-cc4ea7cb50ab" />
 
+Trong hình:
+- $PGDATA/pg_tblspc/: chứa các symbolic link trỏ đến vị trí vật lý của các tablespace ngoài thư mục $PGDATA/
+- 16386 (new_tblspc): Đây là một symbolic link được đặt tên theo OID của tablespace mới (tên là new_tblspc). 
+- Liên kết này trỏ đến vị trí lưu trữ thực tế của tablespace new_tblspc
+
+
 A tablespace is a disk location where the physical data files of database objects (tables, indexes, sequences, etc.) are stored
 
 PostgreSQL comes with two default tablespaces:
