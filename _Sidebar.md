@@ -1,0 +1,1 @@
+PostgreSQL sử dụng process-based architecture (không phải thread-based).
