@@ -45,3 +45,5 @@ Tải trọng Bị Lệch (Load Skew/Traffic Skew):
 Hot Shard không chỉ làm chậm chính nó mà còn ảnh hưởng đến toàn bộ kiến trúc:
 - Giảm Hiệu suất Toàn cục: Tốc độ phản hồi của bất kỳ truy vấn nào phải qua Hot Shard sẽ chậm, làm giảm Thông lượng (Throughput) chung của hệ thống.
 - Tiêu hao Tài nguyên: Shard nóng tiêu thụ CPU, RAM và IOPS (I/O Operations Per Second) đến mức giới hạn, trong khi các Shards khác lại hoạt động ở mức dưới tải. Đây là sự lãng phí tài nguyên.
+
+# **Sharding & Partitioning**
