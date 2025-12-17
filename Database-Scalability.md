@@ -1,13 +1,32 @@
-Introduction to Scalability in PostgreSQL
-- Horizontal vs. Vertical Scalability: Enhance PostgreSQL's capability by scaling up (enhancing server capacity) or scaling
-out (adding more servers).
-- Replication and Partitioning: Use replication for high availability and partitioning to manage large datasets efficiently.
-- Connection Pooling: Implement connection pooling with tools like PgBouncer to manage numerous concurrent connections
-efficiently.
-- Indexing Strategies: Optimize query performance in large datasets with appropriate indexing (B-tree, GIN, BRIN, etc.).
-- Configuration and Tuning: Adjust PostgreSQL configuration parameters (e.g., work_mem, shared_buffers) for optimal
-performance and scalabilit
+Scale-up (Vertical Scalability): Là việc tăng cường sức mạnh cho một máy chủ duy nhất (thêm CPU, RAM, hoặc nâng cấp ổ cứng SSD).
 
+Scale-out (Horizontal Scalability): Là việc thêm nhiều máy chủ mới vào hệ thống để chia sẻ tải.
+
+
+**Top Strategies for Achieving PostgreSQL Database Scalability:**
+
+Partitioning (Phân vùng dữ liệu - Scale trên 1 Server)
+- Đây là kỹ thuật chia một bảng lớn thành các bảng con nhỏ hơn (Child tables) dựa trên một tiêu chí (thời gian, ID, vùng miền)
+- Ví dụ: Chia bảng orders theo từng tháng.
+
+Sharding (Phân mảnh dữ liệu - Scale ra nhiều Server)
+- Sharding chia dữ liệu ra nhiều server vật lý khác nhau.
+- Cơ chế: Một bộ điều phối (Coordinator) sẽ quyết định dữ liệu nằm ở node nào.
+- Trong hệ sinh thái Postgres, Citus là công cụ phổ biến nhất để biến Postgres thành một cơ sở dữ liệu phân tán.
+- Thử thách: Việc Join dữ liệu giữa các shard rất phức tạp và tốn tài nguyên mạng.
+
+Data Distribution (Phân phối dữ liệu)
+- cân bằng tải (load balancing)
+
+PostgreSQL Optimization (Tối ưu hóa nội tại)
+- Dù bạn có scale-out bao nhiêu máy chủ mà câu lệnh SQL không tối ưu thì hệ thống vẫn sẽ chậm.
+- Indexing: Sử dụng đúng loại Index (B-Tree, GIN cho dữ liệu JSONB, BRIN cho dữ liệu lớn theo thời gian).
+- Explain Analyze: Công cụ bắt buộc để xem Postgres "nghĩ" gì khi chạy truy vấn và nó bị nghẽn ở đâu.
+- Vacuuming: PostgreSQL cần cơ chế dọn dẹp dữ liệu rác (Auto-vacuum) để tránh tình trạng "phình" dữ liệu (Bloat) làm chậm hệ thống.
+
+Lưu ý quan trọng: 
+- Luôn ưu tiên Tối ưu hóa (Optimization) và Phân vùng (Partitioning) trước khi nghĩ tới Sharding, 
+- vì Sharding làm tăng độ phức tạp của hệ thống lên rất nhiều lần.
 
 # **Horizontal Scaling: Distributing the Load**
 
