@@ -1,6 +1,8 @@
-Scale-up (Vertical Scalability): Là việc tăng cường sức mạnh cho một máy chủ duy nhất (thêm CPU, RAM, hoặc nâng cấp ổ cứng SSD).
+Scale-up (Vertical Scalability): 
+- Là việc tăng cường sức mạnh cho một máy chủ duy nhất (thêm CPU, RAM, hoặc nâng cấp ổ cứng SSD).
 
-Scale-out (Horizontal Scalability): Là việc thêm nhiều máy chủ mới vào hệ thống để chia sẻ tải.
+Scale-out (Horizontal Scalability): 
+- Là việc thêm nhiều máy chủ mới vào hệ thống để chia sẻ tải.
 
 
 **Top Strategies for Achieving PostgreSQL Database Scalability:**
