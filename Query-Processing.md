@@ -6,9 +6,13 @@ https://www.interdb.jp/pg/pgsql03/01.html
 # **Cost Estimation in Single-Table Query**
 
 In PostgreSQL, there are three kinds of costs: 
-- start-up: is the cost expended before the first tuple is fetched.  
-- run: is the cost of fetching all tuples. 
-- and total: is the sum of the start-up and run costs
+
+**start-up:** is the cost expended before the first tuple is fetched.
+- chi phí thực thi (Execution Cost) xảy ra bên trong giai đoạn Executor trước khi nó trả về bản ghi đầu tiên
+
+**run:** is the cost of fetching all tuples. 
+
+**total:** is the sum of the start-up and run costs
 
 Ex: the start-up cost: 0.00 and total cost: 145.00
 
