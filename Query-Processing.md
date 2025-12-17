@@ -30,6 +30,12 @@ and **the run cost** is defined by the following equation:
 
 <img width="725" height="71" alt="image" src="https://github.com/user-attachments/assets/4e29bddc-76e9-4eea-9d7b-04c01ff8dddc" />
 
+Trong đó:
+
+<img width="546" height="39" alt="image" src="https://github.com/user-attachments/assets/45c2b099-50b2-44ee-a661-277cfd40a96b" />
+
+<img width="349" height="40" alt="image" src="https://github.com/user-attachments/assets/ddc6927f-be0c-4629-8591-da2117889ef6" />
+
 - [seq_page_cost], [cpu_tuple_cost] and [cpu_operator_cost] :  are set in the postgresql.conf file
 - Ntuple and Npage : SELECT relpages, reltuples FROM pg_class WHERE relname = 'tbl';
 
