@@ -83,6 +83,7 @@ Thông thường, bạn muốn mỗi khi có một dòng dữ liệu được IN
 - Postgres sẽ tự động phát thông báo mà không cần code ứng dụng phải gọi lệnh NOTIFY thủ công
 
 Bước 1: Tạo hàm (Function) xử lý thông báo
+
      CREATE OR REPLACE FUNCTION notify_new_order()
      RETURNS trigger AS $$
      BEGIN
@@ -94,6 +95,7 @@ Bước 1: Tạo hàm (Function) xử lý thông báo
      $$ LANGUAGE plpgsql;
 
 Bước 2: Gắn Trigger vào bảng Giả sử bạn có bảng orders:
+
      CREATE TRIGGER trigger_orders_async
      AFTER INSERT ON orders
      FOR EACH ROW
