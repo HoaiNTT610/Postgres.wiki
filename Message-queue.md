@@ -2,6 +2,8 @@ PostgreSQL có nhiều cơ chế built-in để xử lý message queue và async
 
 # **Các loại message queue**
 
+<img width="605" height="183" alt="image" src="https://github.com/user-attachments/assets/fa25b744-4008-4d7b-a93e-4fdddb29c086" />
+
 ## **Table - một message queue**
 
 Đây là cách đơn giản và phổ biến nhất.
