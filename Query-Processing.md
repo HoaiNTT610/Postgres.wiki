@@ -478,3 +478,11 @@ When the predicted number of target rows is large:
 - Scanned rows from each Worker, processed by the parallel sequential scan node, are partially aggregated at the aggregate node.
 - These intermediate aggregated results are gathered at the gather node.
 - They are then finally aggregated at the finalize aggregate node.
+
+# **PostgreSQL Optimizer**
+
+Optimizer (bộ tối ưu hóa truy vấn) trong PostgreSQL là thành phần chịu trách nhiệm:
+- Phân tích truy vấn SQL.
+- Sinh các kế hoạch thực thi (execution plans) tương đương.
+- Ước lượng chi phí (cost) của từng plan.
+- Chọn plan có chi phí thấp nhất để gửi cho executor thực thi.
