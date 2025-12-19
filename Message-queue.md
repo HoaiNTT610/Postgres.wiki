@@ -79,6 +79,27 @@ Một tiến trình gửi lệnh NOTIFY channel_name, 'payload'.
 - Nếu một Worker bị sập hoặc không kết nối lúc thông báo được gửi, thông báo đó sẽ mất vĩnh viễn. 
 - Nó chỉ phù hợp để thông báo có dữ liệu mới để Worker vào kiểm tra bảng.
 
+Thông thường, bạn muốn mỗi khi có một dòng dữ liệu được INSERT vào bảng, 
+- Postgres sẽ tự động phát thông báo mà không cần code ứng dụng phải gọi lệnh NOTIFY thủ công
+
+Bước 1: Tạo hàm (Function) xử lý thông báo
+     CREATE OR REPLACE FUNCTION notify_new_order()
+     RETURNS trigger AS $$
+     BEGIN
+       -- TG_TABLE_NAME là tên bảng, NEW chứa dữ liệu dòng vừa insert
+       -- Chúng ta chuyển dữ liệu dòng đó thành JSON để gửi đi
+       PERFORM pg_notify('order_channel', row_to_json(NEW)::text);
+       RETURN NEW;
+     END;
+     $$ LANGUAGE plpgsql;
+
+Bước 2: Gắn Trigger vào bảng Giả sử bạn có bảng orders:
+     CREATE TRIGGER trigger_orders_async
+     AFTER INSERT ON orders
+     FOR EACH ROW
+     EXECUTE FUNCTION notify_new_order();
+
+
 ### **Unlogged Tables**
 
 Khi tạo bảng, bạn dùng lệnh CREATE UNLOGGED TABLE queue_table (...).
