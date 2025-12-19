@@ -68,3 +68,36 @@ Hot Shard không chỉ làm chậm chính nó mà còn ảnh hưởng đến to�
 - Tiêu hao Tài nguyên: Shard nóng tiêu thụ CPU, RAM và IOPS (I/O Operations Per Second) đến mức giới hạn, trong khi các Shards khác lại hoạt động ở mức dưới tải. Đây là sự lãng phí tài nguyên.
 
 # **Sharding & Partitioning**
+
+Dùng Partitioning khi: 
+- Bảng của bạn bắt đầu đạt ngưỡng vài chục triệu dòng, các truy vấn bắt đầu chậm lại, hoặc bạn cần xóa dữ liệu cũ định kỳ.
+
+Dùng Sharding khi: 
+- Một Server đơn lẻ không còn chịu nổi tải (hết dung lượng hoặc CPU luôn ở mức 100%) dù bạn đã nâng cấp cấu hình phần cứng (Vertical Scaling) lên mức tối đa.
+
+## **Partition Pruning**
+
+Partition pruning là quá trình loại bỏ (prune) những partition không thể chứa dữ liệu thỏa điều kiện WHERE, giúp:
+- Giảm số table/index phải scan
+- Tăng tốc query đáng kể
+
+Hai loại partition pruning
+- Plan-time pruning (lúc lập plan)
+- Execution-time pruning (lúc chạy)
+
+Plan-time pruning (lúc lập plan)
+- Xảy ra khi điều kiện WHERE là hằng số
+- Diễn ra trước khi query chạy
+- Rất hiệu quả
+- Ví dụ: WHERE order_date >= '2024-01-01'
+- Planner biết ngay partition nào hợp lệ.
+
+Execution-time pruning (lúc chạy)
+- Khi điều kiện phụ thuộc vào parameter
+- Ví dụ prepared statement, function argument
+    PREPARE q(date) AS
+    SELECT * FROM orders WHERE order_date = $1;
+    ➡ PostgreSQL chưa biết giá trị $1 khi lập plan, nên:
+
+- Lập plan chung
+- Đến lúc execute mới prune partition
