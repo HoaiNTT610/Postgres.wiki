@@ -1,6 +1,6 @@
 PostgreSQL có nhiều cơ chế built-in để xử lý message queue và async writing rất hiệu quả.
 
-**Sử dụng bảng (table) như một message queue**
+# **Sử dụng bảng (table) như một message queue**
 
 Đây là cách đơn giản và phổ biến nhất.
 
@@ -48,3 +48,20 @@ Dequeueing with SKIP LOCKED
      WHERE id = [job_id];
 
      COMMIT;
+
+**Handling Retries**
+
+For robust job processing, implement a retry mechanism:
+
+     -- For failed jobs
+     UPDATE job_queue 
+     SET status = 'pending', 
+         retry_count = retry_count + 1,
+         locked_at = NULL
+     WHERE id = [job_id] AND retry_count < max_retries;
+
+     -- Or mark as failed if max retries reached
+     UPDATE job_queue 
+     SET status = 'failed', 
+         failed_at = NOW()
+     WHERE id = [job_id] AND retry_count >= max_retries;
