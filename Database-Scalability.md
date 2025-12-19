@@ -101,3 +101,14 @@ Execution-time pruning (lúc chạy)
 
 - Lập plan chung
 - Đến lúc execute mới prune partition
+
+**Join với partition table**
+
+Optimizer có thể:
+- Prune partition trước khi join
+- Hoặc prune sau khi join (phức tạp hơn)
+
+PostgreSQL 12+ hỗ trợ:
+- Partition-wise join
+- Join từng cặp partition tương ứng → giảm dữ liệu trung gian
+
