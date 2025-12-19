@@ -127,6 +127,31 @@ Cách hoạt động:
 - Thay vì lấy từng tin nhắn một, Worker lấy một nhóm tin nhắn.
 - nó yêu cầu cài đặt thêm extension và quản lý phức tạp hơn.
 
+## **Kịch bản Hybrid Async Architecture**
+
+**Tầng Front-end (Dùng Message Queue ngoài - Redis/RabbitMQ)**
+
+Khi khách hàng nhấn nút "Đặt hàng":
+- Hành động: App ghi thông tin đơn hàng vào Redis (hoặc RabbitMQ) và trả về "Thành công" ngay cho khách hàng.
+- Lý do: Tốc độ phản hồi cực nhanh (< 10ms), khách hàng không phải chờ DB xử lý.
+
+**Tầng Database (Dùng Table + SKIP LOCKED)**
+
+Worker lấy dữ liệu từ Redis và đổ vào PostgreSQL.
+- Hành động: Dữ liệu được lưu vào bảng orders và bảng job_queue.
+- Lý do: Đây là nơi lưu trữ bền vững. Nếu hệ thống sập, dữ liệu đơn hàng vẫn nằm trong Postgres.
+
+**Tầng Notification (Dùng LISTEN / NOTIFY)**
+
+Ngay khi đơn hàng được ghi vào bảng orders:
+- Hành động: Một Trigger phát lệnh NOTIFY.
+- Người nghe: Các Microservices như: Gửi Email xác nhận, Cập nhật bảng Dashboard admin, Đẩy thông báo App.
+- Lý do: Các dịch vụ này không cần can thiệp vào Transaction chính, chúng chỉ cần biết "có dữ liệu mới" để làm việc.
+
+<img width="689" height="294" alt="image" src="https://github.com/user-attachments/assets/f91ae557-4deb-44c5-a7fc-6a952b0e7936" />
+
+
+
 # **Synchronous Write**
 
 # **Asynchronous Writer**
