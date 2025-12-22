@@ -91,3 +91,7 @@ Nếu không sử dụng SSL/TLS cho kết nối PostgreSQL, dữ liệu truyề
 
 **Cấu hình trên Máy chủ PostgreSQL**
 
+
+# **Audit Logging**
+
+Sử dụng extension pgaudit để ghi lại chính xác ai đã xem hoặc sửa cái gì
