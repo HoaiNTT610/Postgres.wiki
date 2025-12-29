@@ -124,6 +124,9 @@ Khi bạn chạy VACUUM ANALYZE, lệnh ANALYZE sẽ đi kèm để thu thập d
 - Thay vào đó, tôi ưu tiên cấu hình Autovacuum linh hoạt cho từng bảng.
 - Nếu bảng bị bloat quá nặng, tôi sẽ sử dụng các công cụ như pg_repack hoặc pg_squeeze để tái cấu trúc bảng mà không gây khóa (online reorganization)
 
+**Mẹo:**
+- dùng View pg_stat_user_tables để theo dõi khi nào Vacuum chạy lần cuối (last_autovacuum) và lượng rác hiện tại (n_dead_tup) để biết cấu hình của mình đã hiệu quả chưa.
+
 # **Write-Ahead Logging (WAL)**
 
 **Câu hỏi: Giải thích về Write-Ahead Logging (WAL). Tại sao nó quan trọng?**
