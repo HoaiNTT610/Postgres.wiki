@@ -16,12 +16,24 @@ Mỗi hàng (row) trong một bảng PostgreSQL được gọi là một Tuple. 
 - xmin: Lưu trữ ID của Transaction (XID) đã chèn (INSERT) hoặc cập nhật (UPDATE) bản ghi này. Đây là thời điểm bản ghi bắt đầu "có hiệu lực".
 - xmax: Lưu trữ ID của Transaction đã xóa (DELETE) hoặc cập nhật (UPDATE) bản ghi này. Nếu xmax bằng 0 (hoặc null), bản ghi vẫn đang có hiệu lực và chưa bị xóa.
 
+**Bản chất của lệnh UPDATE (Insert + Delete)**
+
+Trong Postgres, UPDATE thực chất là một lệnh DELETE (đánh dấu xmax) và một lệnh INSERT (tạo xmin mới) diễn ra đồng thời.
+- Tuple cũ không bị ghi đè.
+- Tuple mới được chèn vào một vị trí khác trong trang dữ liệu (hoặc trang mới).
+- Điều này giải thích tại sao Index cũng bị ảnh hưởng khi UPDATE (vì Pointer của Index phải trỏ tới vị trí vật lý mới của Tuple).
+
+
 **Trong các hệ thống dùng cơ chế Locking truyền thống, khi một tiến trình đang ghi (Write), nó sẽ khóa hàng đó lại khiến tiến trình đọc (Read) phải chờ.**
 
 **Tính nhất quán của Snapshot trong PostgreSQL:**
 
 Khi một Transaction thực hiện câu lệnh đầu tiên, nó lấy một Snapshot.
 - Snapshot này chứa danh sách các Transaction đang hoạt động (active) tại thời điểm đó
+
+Tác động của "Isolation Level" đến thời gian tồn tại của Snapshot:
+- Read Committed (Mặc định): Mỗi câu lệnh trong Transaction lấy một Snapshot mới.
+- Repeatable Read / Serializable: Toàn bộ Transaction chỉ dùng một Snapshot duy nhất từ lúc bắt đầu. Nếu bạn chạy một Transaction quá lâu ở mức này, nó chính là "thủ phạm" nguy hiểm nhất khiến VACUUM bị kẹt, vì nó cần giữ lại các bản ghi cũ để đảm bảo dữ liệu không thay đổi suốt quá trình nó chạy.
 
 Transaction này chỉ nhìn thấy những Tuple có:
 - xmin đã được Commit trước khi Transaction này bắt đầu.
@@ -45,6 +57,13 @@ MVCC
 **Dù giúp tăng hiệu năng cực lớn cho việc đọc/ghi đồng thời, MVCC dẫn đến một vấn đề là Bloat (phình to dữ liệu).**
 - Vì các phiên bản cũ (dead tuples) vẫn nằm trên ổ đĩa, Postgres cần tiến trình VACUUM để quét và giải phóng các không gian này cho dữ liệu mới.
 - Nếu Transaction chạy quá lâu (Long-running transaction), nó sẽ giữ chân các xmax, khiến VACUUM không thể dọn dẹp, dẫn đến giảm hiệu năng hệ thống.
+
+**HOT Updates (Heap Only Tuple) - "Cứu cánh" cho Bloat**
+
+Nếu một UPDATE không làm thay đổi cột nào có đánh Index, Postgres có thể thực hiện HOT Update:
+- Nó sẽ tạo Tuple mới ngay trong cùng một Data Page với Tuple cũ.
+- Nó không tạo thêm bản ghi mới trong Index.
+- Điều này giúp giảm thiểu việc phình to dữ liệu (Bloat) và giảm tải cho VACUUM đáng kể.
 
 **Mặc dù nói, các transaction trong MVCC không chặn lẫn nhau, nhưng vẫn có 2 trường hợp bạn cần phân biệt:**
 
