@@ -17,7 +17,7 @@ Mỗi hàng (row) trong một bảng PostgreSQL được gọi là một Tuple. 
 - xmax: Lưu trữ ID của Transaction đã xóa (DELETE) hoặc cập nhật (UPDATE) bản ghi này. Nếu xmax bằng 0 (hoặc null), bản ghi vẫn đang có hiệu lực và chưa bị xóa.
 
 Trong các hệ thống dùng cơ chế Locking truyền thống, khi một tiến trình đang ghi (Write), nó sẽ khóa hàng đó lại khiến tiến trình đọc (Read) phải chờ. 
-- MVCC giải quyết vấn đề này như sau:
+MVCC giải quyết vấn đề này như sau:
 - Tính nhất quán của Snapshot: Khi một Transaction bắt đầu, nó sẽ chụp một "Snapshot" của hệ thống. Nó chỉ nhìn thấy những Tuple có:
 - xmin đã được Commit trước khi Transaction này bắt đầu.
 - xmax trống hoặc thuộc về một Transaction chưa Commit (hoặc Commit sau khi Snapshot được tạo).
