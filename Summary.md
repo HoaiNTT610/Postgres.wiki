@@ -19,7 +19,7 @@ PostgreSQL giải quyết vấn đề này bằng MVCC với nguyên tắc:
 Thay vì ghi đè lên dữ liệu cũ, Postgres lưu trữ nhiều phiên bản của cùng một hàng (gọi là các Tuples).
 
 Để quản lý, mỗi Tuple có 2 cột ẩn:
-- xmin: ID của Transaction (XID) tạo ra (INSERT/UPDATE) bản ghi này.
+- xmin: ID của Transaction (XID) tạo ra bản ghi này.
 - xmax: ID của Transaction xóa hoặc cập nhật bản ghi này. Nếu xmax = 0, bản ghi vẫn đang có hiệu lực.
 
 Lưu ý: Lệnh UPDATE thực chất là tổ hợp của DELETE (đánh dấu xmax vào bản ghi cũ) và INSERT (tạo bản ghi mới với xmin mới).
