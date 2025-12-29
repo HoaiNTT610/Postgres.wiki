@@ -7,7 +7,7 @@
 MVCC là cơ chế kiểm soát truy cập đồng thời giúp nhiều người dùng có thể đọc và ghi vào cơ sở dữ liệu cùng một lúc mà không gây xung đột.
 
 Nguyên tắc cốt lõi của MVCC trong Postgres là: 
-- "Người đọc không chặn người ghi, và người ghi không chặn người đọc" (Readers don't block writers, and writers don't block readers).
+- Readers don't block writers, and writers don't block readers
 - Thay vì khóa một bản ghi khi có thay đổi, Postgres sẽ tạo ra một phiên bản mới của bản ghi đó.
 
 **Cách thức hoạt động: Tuples và Hidden Columns**
