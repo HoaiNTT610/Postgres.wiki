@@ -69,3 +69,40 @@ Khi bạn chạy VACUUM ANALYZE, lệnh ANALYZE sẽ đi kèm để thu thập d
 - Thay vào đó, tôi ưu tiên cấu hình Autovacuum linh hoạt cho từng bảng.
 - Nếu bảng bị bloat quá nặng, tôi sẽ sử dụng các công cụ như pg_repack hoặc pg_squeeze để tái cấu trúc bảng mà không gây khóa (online reorganization)
 
+# **Write-Ahead Logging (WAL)**
+
+**Câu hỏi: Giải thích về Write-Ahead Logging (WAL). Tại sao nó quan trọng?**
+
+**Trả lời:**
+
+**Cơ chế hoạt động của WAL**
+
+Theo nguyên tắc của WAL: "Mọi thay đổi đối với dữ liệu chỉ được thực hiện sau khi những thay đổi đó đã được ghi lại trong nhật ký và lưu trữ an toàn trên ổ đĩa."
+
+Quy trình diễn ra như sau:
+- Khi có một thay đổi (INSERT/UPDATE/DELETE), Postgres ghi thay đổi đó vào WAL Buffer trong bộ nhớ RAM.
+- Khi giao dịch (Transaction) thực hiện lệnh COMMIT, nội dung từ WAL Buffer sẽ được đẩy xuống ổ đĩa vào các tệp WAL (nằm trong thư mục pg_wal).
+- Dữ liệu thực tế trong các tệp dữ liệu chính (Data Files) có thể chưa được cập nhật ngay lúc đó. Nó sẽ được ghi sau bởi tiến trình Checkpointer hoặc Background Writer.
+
+**Tại sao WAL lại quan trọng?**
+
+A. Đảm bảo tính toàn vẹn (Durability - Chữ D trong ACID)
+- Nếu hệ thống bị mất điện đột ngột, dữ liệu trong RAM (Shared Buffers) sẽ mất sạch. 
+- Tuy nhiên, vì các thay đổi đã được ghi vào tệp WAL trên ổ đĩa trước khi báo "Commit thành công", dữ liệu đó coi như đã an toàn.
+
+B. Khôi phục sau sự cố (Crash Recovery)
+- Khi PostgreSQL khởi động lại sau một cú "crash":
+- Hệ thống sẽ quét các tệp WAL và so sánh với các tệp dữ liệu chính.
+- Nó thực hiện thao tác Redo: Áp dụng lại các thay đổi từ WAL mà chưa kịp ghi vào Data Files.
+- Nó thực hiện thao tác Undo: Loại bỏ các thay đổi từ các giao dịch chưa được Commit hoàn tất.
+
+C. Hỗ trợ Backup và Replication
+- Point-in-Time Recovery (PITR): Bằng cách kết hợp một bản backup vật lý (Base Backup) và chuỗi các tệp WAL đã lưu trữ (Archived WALs), bạn có thể khôi phục database về bất kỳ thời điểm nào trong quá khứ.
+- Streaming Replication: Postgres gửi trực tiếp các bản ghi WAL từ server Gốc (Primary) sang server Dự phòng (Standby) để đồng bộ dữ liệu theo thời gian thực.
+
+**Các tham số cấu hình WAL mà DBA cần biết**
+- wal_level: Quyết định lượng thông tin ghi vào WAL (minimal, replica, hoặc logical). Để làm Replication hoặc PITR, ít nhất phải để ở mức replica.
+- max_wal_size / min_wal_size: Kiểm soát kích thước tối đa của thư mục pg_wal trước khi một tiến trình Checkpoint bị ép buộc xảy ra.
+- archive_mode & archive_command: Dùng để đẩy các tệp WAL cũ ra một nơi lưu trữ an toàn (như S3 hoặc ổ đĩa khác) phục vụ cho việc khôi phục sau này.
+
+**So sánh nhanh: WAL vs. Data Files**
