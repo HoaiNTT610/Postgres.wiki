@@ -127,6 +127,44 @@ Khi bạn chạy VACUUM ANALYZE, lệnh ANALYZE sẽ đi kèm để thu thập d
 **Mẹo:**
 - dùng View pg_stat_user_tables để theo dõi khi nào Vacuum chạy lần cuối (last_autovacuum) và lượng rác hiện tại (n_dead_tup) để biết cấu hình của mình đã hiệu quả chưa.
 
+**Autovacuum là gì? Bạn sẽ điều chỉnh những tham số nào nếu Autovacuum chạy quá chậm?**
+
+Các tham số then chốt:
+- autovacuum_vacuum_scale_factor: Tỷ lệ phần trăm dead tuples để kích hoạt vacuum.
+- autovacuum_vacuum_cost_limit: Giới hạn "ngân sách" tài nguyên cho vacuum.
+- autovacuum_vacuum_cost_delay: Thời gian nghỉ để tránh gây nghẽn I/O.
+- maintenance_work_mem: Bộ nhớ cấp cho quá trình quét chỉ mục khi vacuum.
+
+**Làm thế nào để kiểm tra một bảng đang có bao nhiêu "Dead Tuples"?**
+
+Sử dụng view hệ thống pg_stat_all_tables. Cụ thể là cột n_dead_tup.
+
+**Làm sao để giám sát tiến trình của một lệnh VACUUM đang chạy?**
+
+Kiểm tra view pg_stat_progress_vacuum.
+
+Nó cung cấp thông tin về giai đoạn (phase) hiện tại như scanning heap, vacuuming indexes, hay truncating heap.
+
+
+**Khi nào bạn nên chạy VACUUM thủ công thay vì dựa hoàn toàn vào Autovacuum?**
+
+Sau khi xóa một lượng lớn dữ liệu (Bulk Delete), trước khi tạo Index lớn,
+
+hoặc khi phát hiện hiện tượng Bloat nghiêm trọng mà Autovacuum không xử lý kịp do cấu hình thấp.
+
+**Bạn thấy Autovacuum đang chạy nhưng lượng Dead Tuples vẫn không giảm. Nguyên nhân có thể do đâu?**
+
+Có một Long-running Transaction (giao dịch chạy quá lâu) đang giữ bản snapshot cũ.
+
+Có một Replication Slot bị treo không phản hồi.
+
+Có các Prepared Transactions (2PC) chưa được commit/rollback.
+
+Mẹo cho bạn:
+- Nhấn mạnh rằng bạn luôn ưu tiên điều chỉnh Autovacuum để nó chạy mượt mà thay vì để bảng bị Bloat rồi mới dùng đến VACUUM FULL, vì lệnh này gây gián đoạn dịch vụ rất lớn.
+
+
+
 # **Write-Ahead Logging (WAL)**
 
 **Câu hỏi: Giải thích về Write-Ahead Logging (WAL). Tại sao nó quan trọng?**
