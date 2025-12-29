@@ -16,7 +16,7 @@ Mỗi hàng (row) trong một bảng PostgreSQL được gọi là một Tuple. 
 - xmin: Lưu trữ ID của Transaction (XID) đã chèn (INSERT) hoặc cập nhật (UPDATE) bản ghi này. Đây là thời điểm bản ghi bắt đầu "có hiệu lực".
 - xmax: Lưu trữ ID của Transaction đã xóa (DELETE) hoặc cập nhật (UPDATE) bản ghi này. Nếu xmax bằng 0 (hoặc null), bản ghi vẫn đang có hiệu lực và chưa bị xóa.
 
-**Trong các hệ thống dùng cơ chế Locking truyền thống, khi một tiến trình đang ghi (Write), nó sẽ khóa hàng đó lại khiến tiến trình đọc (Read) phải chờ. **
+**Trong các hệ thống dùng cơ chế Locking truyền thống, khi một tiến trình đang ghi (Write), nó sẽ khóa hàng đó lại khiến tiến trình đọc (Read) phải chờ.**
 
 **MVCC giải quyết vấn đề này như sau:**
 
