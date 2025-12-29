@@ -259,6 +259,82 @@ Trả lời:
 - 3. Kiểm tra I/O trên Standby (nếu Standby ghi đĩa chậm, nó sẽ không kịp Replay WAL). 
 - 4. Cân nhắc tách bớt các truy vấn READ nặng sang các Standby khác để giảm tải cho tiến trình phục hồi.
 
+
+# **Connection Pooling**
+
+**Câu hỏi: "Tại sao PostgreSQL cần PgBouncer? Khi nào nên dùng Session pooling vs Transaction pooling?"**
+
+# **Security & Access Control**
+
+**Câu hỏi: Bạn quản lý quyền truy cập trong Postgres như thế nào? Giải thích file pg_hba.conf.**
+
+**pg_hba.conf:**
+- Đây là lớp bảo vệ đầu tiên (Host-Based Authentication).
+- Nó định nghĩa: Ai (User), Từ đâu (IP), Đến Database nào, Bằng phương thức nào (Trust, Password, Scram-sha-256).
+
+**RBAC (Role-Based Access Control):**
+
+Không nên cấp quyền trực tiếp cho user. 
+
+Thay vào đó:
+- Tạo các Role (ví dụ: readonly_role, readwrite_role).
+- Gán quyền (GRANT) cho các Role đó.
+- Gán User vào Role (GRANT readonly_role TO nguyen_van_a).
+
+**Row-Level Security (RLS):**
+- Đây là tính năng nâng cao, cho phép giới hạn người dùng chỉ được xem các dòng (rows) nhất định trong một bảng dựa trên tiêu chí nào đó (ví dụ: nhân viên chỉ thấy lương của chính mình).
+
+# **Table Partitioning**
+
+Câu hỏi: Khi nào bạn nên sử dụng Table Partitioning? Sự khác biệt giữa Declarative Partitioning và Inheritance-based Partitioning là gì?
+
+Khi nào dùng:
+- Khi bảng có kích thước cực lớn (thường > 100GB hoặc hàng tỷ dòng).
+- Partitioning giúp tăng tốc độ truy vấn (nhờ Partition Pruning) và quản lý dữ liệu dễ hơn( ví dụ: xóa dữ liệu cũ bằng cách DROP một phân vùng thay vì lệnh DELETE nặng nề).
+
+# **Sharding và Mở rộng quy mô (Scaling)**
+
+**Câu hỏi: Làm thế nào để mở rộng PostgreSQL khi một server duy nhất không còn chịu tải nổi?**
+
+Bạn cần phân biệt giữa hai hướng:
+
+Vertical Scaling (Mở rộng dọc):
+- Tăng CPU, RAM, SSD cho server hiện tại. Có giới hạn vật lý và chi phí tăng dần theo cấp số nhân.
+
+Horizontal Scaling (Mở rộng ngang):
+- Read Scaling: Sử dụng Read Replicas (Standby nodes) để san sẻ các câu lệnh SELECT. Kết hợp với Pgpool-II để tự động điều hướng đọc/ghi.
+- Write Scaling (Sharding): Chia nhỏ dữ liệu ra nhiều server độc lập. PostgreSQL có thể dùng Foreign Data Wrappers (FDW) để liên kết các server này, hoặc sử dụng các giải pháp như Citus (extension biến Postgres thành hệ thống phân tán).
+
+# **Indexes**
+
+**Câu hỏi: Bạn có biết Partial Index và Covering Index (INCLUDE) không? Chúng giải quyết vấn đề gì?**
+
+Partial Index (Index một phần):
+- Chỉ đánh index trên một tập con của dữ liệu (ví dụ: WHERE status = 'active').
+- Lợi ích: Giảm kích thước file Index, tăng tốc độ cập nhật dữ liệu vì không phải update index cho các dòng không thỏa mãn điều kiện.
+
+Covering Index (Lệnh INCLUDE):
+- Cho phép thêm các cột không phải khóa vào Index.
+- Lợi ích: Cho phép thực hiện Index-Only Scan. Database lấy được mọi dữ liệu cần thiết ngay từ Index mà không cần tốn thêm bước đọc vào bảng (Heap), giúp tăng tốc truy vấn đáng kể.
+
+
+
+# **Upgrade & Migration**
+
+**Câu hỏi: Làm thế nào để nâng cấp PostgreSQL từ phiên bản 12 lên 16 với thời gian downtime tối thiểu?**
+
+# **Monitoring**
+
+**Câu hỏi: "Các chỉ số (metrics) quan trọng nhất bạn cần giám sát là gì?"**
+
+Một DBA thực chiến sẽ tập trung vào:
+- Transaction ID Age: Để tránh lỗi Wraparound (như đã nói ở phần trước).
+- Replication Lag: Độ trễ giữa Primary và Standby (tính bằng bytes hoặc seconds).
+- Buffer Cache Hit Ratio: Tỷ lệ dữ liệu được đọc từ RAM thay vì ổ đĩa (Nên > 95%).
+- Dead Tuples / Bloat Percentage: Để biết khi nào Autovacuum đang bị quá tải.
+- Connection Count: Để biết khi nào cần tăng cấu hình hoặc thêm PgBouncer.
+
+
 # **Tình huống**
 
 ## **CPU vọt lên 100%**
@@ -315,5 +391,35 @@ VACUUM FULL:
 Reindex:
 - Nếu chỉ index bị bloat, chạy REINDEX TABLE CONCURRENTLY để xây dựng lại index mà không chặn ghi.
 
+## **JSONB**
+
+**Câu hỏi: Khi nào bạn nên dùng kiểu dữ liệu JSONB thay vì các cột truyền thống?**
+
+Trả lời: 
+- Dùng JSONB khi cấu dữ liệu thường xuyên thay đổi (schema-less)
+- hoặc khi dữ liệu được nhận từ các API bên thứ ba mà ta không kiểm soát được cấu trúc.
+
+Cảnh báo:
+- Tuy nhiên, không nên lạm dụng.
+- Các dữ liệu quan trọng, có quan hệ chặt chẽ và cần ràng buộc (Constraint) thì vẫn nên dùng các cột truyền thống (Integer, Varchar) để đảm bảo tính toàn vẹn và hiệu năng Index (B-Tree) tốt hơn.
+
+## **bảng bị lỗi 'checksum failure' hoặc 'could not read block'**
+
+**Câu hỏi: "Nếu bạn phát hiện một bảng bị lỗi 'checksum failure' hoặc 'could not read block', bạn sẽ xử lý thế nào?"**
+
+Đây là tình huống ác mộng của DBA.
+
+Cách ly:
+- Ngắt kết nối ứng dụng nếu cần để tránh hỏng lây lan.
+
+Kiểm tra tầng cứng:
+- Xem log hệ điều hành (dmesg, syslog) để xác định có phải do lỗi ổ đĩa hay không.
+
+Phục hồi: 
+- Ưu tiên dùng PITR (Point-in-Time Recovery) để khôi phục lại từ bản backup sạch gần nhất.
+- Nếu không có backup, cân nhắc dùng tool pg_checksums để kiểm tra hoặc thiết lập zero_damaged_pages = on (chấp nhận mất dữ liệu tại block hỏng để cứu các phần còn lại - đây là lựa chọn cuối cùng).
+
+Phòng ngừa:
+- Luôn bật data_checksums = on khi khởi tạo cluster (initdb).
 
 
