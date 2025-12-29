@@ -18,24 +18,43 @@ Mỗi hàng (row) trong một bảng PostgreSQL được gọi là một Tuple. 
 
 **Trong các hệ thống dùng cơ chế Locking truyền thống, khi một tiến trình đang ghi (Write), nó sẽ khóa hàng đó lại khiến tiến trình đọc (Read) phải chờ.**
 
-**MVCC giải quyết vấn đề này như sau:**
+**Tính nhất quán của Snapshot trong PostgreSQL:**
 
-Tính nhất quán của Snapshot: 
-
-Khi một Transaction bắt đầu, nó sẽ chụp một "Snapshot" của hệ thống. 
+Khi một Transaction thực hiện câu lệnh đầu tiên, nó lấy một Snapshot.
+- Snapshot này chứa danh sách các Transaction đang hoạt động (active) tại thời điểm đó
 
 Transaction này chỉ nhìn thấy những Tuple có:
 - xmin đã được Commit trước khi Transaction này bắt đầu.
 - xmax trống hoặc thuộc về một Transaction chưa Commit (hoặc Commit sau khi Snapshot được tạo).
 
-Kết quả:
+**Kết quả, MVCC giải quyết vấn đề truy cập đồng thời như sau:**
 - Khi một Transaction đang UPDATE (ghi), nó tạo ra version mới.
 - Transaction đang SELECT (đọc) vẫn nhìn vào version cũ (dựa trên xmin/xmax).
 - Hai bên hoạt động hoàn toàn độc lập, không ai phải chờ ai.
 
+**Sự khác biệt giữa Locking và MVCC**
+
+Locking
+- Khi có người Ghi: Khóa toàn bộ hàng/bảng. Người Đọc phải đợi cho đến khi Ghi xong.
+- Khi có người Đọc: Có thể dùng Shared Lock, ngăn người khác Ghi.
+
+MVCC
+- Tạo ra version mới. Người Đọc vẫn đọc version cũ trên đĩa.
+- Không dùng khóa trên dữ liệu. Người Ghi vẫn ghi bình thường.
+
 **Dù giúp tăng hiệu năng cực lớn cho việc đọc/ghi đồng thời, MVCC dẫn đến một vấn đề là Bloat (phình to dữ liệu).**
 - Vì các phiên bản cũ (dead tuples) vẫn nằm trên ổ đĩa, Postgres cần tiến trình VACUUM để quét và giải phóng các không gian này cho dữ liệu mới.
 - Nếu Transaction chạy quá lâu (Long-running transaction), nó sẽ giữ chân các xmax, khiến VACUUM không thể dọn dẹp, dẫn đến giảm hiệu năng hệ thống.
+
+**Mặc dù nói, các transaction trong MVCC không chặn lẫn nhau, nhưng vẫn có 2 trường hợp bạn cần phân biệt:**
+
+TH1: Ghi chặn Ghi (Write-Write Conflict):
+- Nếu Transaction A đang UPDATE hàng số 1 và chưa commit, Transaction B cũng muốn UPDATE hàng số 1, thì B phải chờ A.
+- PostgreSQL vẫn dùng khóa (Row-level lock) để ngăn hai người cùng sửa một dữ liệu một lúc.
+
+Khóa tường minh (Explicit Locking):
+- Nếu bạn dùng lệnh SELECT ... FOR UPDATE, bạn đang chủ động yêu cầu Postgres: "Tôi muốn đọc nhưng hãy khóa hàng này lại để tôi chuẩn bị ghi".
+- Lúc này, người đọc sẽ chặn người ghi.
 
 Mẹo cho bạn: 
 - Khi trả lời, hãy nhấn mạnh rằng MVCC chính là lý do vì sao PostgreSQL xử lý các ứng dụng có lưu lượng truy cập cao (high concurrency) rất tốt nhưng cũng đòi hỏi DBA phải giám sát chặt chẽ tiến trình Autovacuum.
