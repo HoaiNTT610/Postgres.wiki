@@ -16,14 +16,24 @@ Mỗi hàng (row) trong một bảng PostgreSQL được gọi là một Tuple. 
 - xmin: Lưu trữ ID của Transaction (XID) đã chèn (INSERT) hoặc cập nhật (UPDATE) bản ghi này. Đây là thời điểm bản ghi bắt đầu "có hiệu lực".
 - xmax: Lưu trữ ID của Transaction đã xóa (DELETE) hoặc cập nhật (UPDATE) bản ghi này. Nếu xmax bằng 0 (hoặc null), bản ghi vẫn đang có hiệu lực và chưa bị xóa.
 
-Trong các hệ thống dùng cơ chế Locking truyền thống, khi một tiến trình đang ghi (Write), nó sẽ khóa hàng đó lại khiến tiến trình đọc (Read) phải chờ. 
-MVCC giải quyết vấn đề này như sau:
-- Tính nhất quán của Snapshot: Khi một Transaction bắt đầu, nó sẽ chụp một "Snapshot" của hệ thống. Nó chỉ nhìn thấy những Tuple có:
+**Trong các hệ thống dùng cơ chế Locking truyền thống, khi một tiến trình đang ghi (Write), nó sẽ khóa hàng đó lại khiến tiến trình đọc (Read) phải chờ. **
+
+**MVCC giải quyết vấn đề này như sau:**
+
+Tính nhất quán của Snapshot: 
+
+Khi một Transaction bắt đầu, nó sẽ chụp một "Snapshot" của hệ thống. 
+
+Transaction này chỉ nhìn thấy những Tuple có:
 - xmin đã được Commit trước khi Transaction này bắt đầu.
 - xmax trống hoặc thuộc về một Transaction chưa Commit (hoặc Commit sau khi Snapshot được tạo).
-- Kết quả: Khi một Transaction đang UPDATE (ghi), nó tạo ra version mới. Transaction đang SELECT (đọc) vẫn nhìn vào version cũ (dựa trên xmin/xmax). Hai bên hoạt động hoàn toàn độc lập, không ai phải chờ ai.
 
-Dù giúp tăng hiệu năng cực lớn cho việc đọc/ghi đồng thời, MVCC dẫn đến một vấn đề là Bloat (phình to dữ liệu).
+Kết quả:
+- Khi một Transaction đang UPDATE (ghi), nó tạo ra version mới.
+- Transaction đang SELECT (đọc) vẫn nhìn vào version cũ (dựa trên xmin/xmax).
+- Hai bên hoạt động hoàn toàn độc lập, không ai phải chờ ai.
+
+**Dù giúp tăng hiệu năng cực lớn cho việc đọc/ghi đồng thời, MVCC dẫn đến một vấn đề là Bloat (phình to dữ liệu).**
 - Vì các phiên bản cũ (dead tuples) vẫn nằm trên ổ đĩa, Postgres cần tiến trình VACUUM để quét và giải phóng các không gian này cho dữ liệu mới.
 - Nếu Transaction chạy quá lâu (Long-running transaction), nó sẽ giữ chân các xmax, khiến VACUUM không thể dọn dẹp, dẫn đến giảm hiệu năng hệ thống.
 
