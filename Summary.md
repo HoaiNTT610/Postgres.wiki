@@ -113,7 +113,7 @@ VACUUM FULL
 - Chặn hoàn toàn mọi truy cập khác
 - Tốc độ: Rất chậm, tiêu tốn nhiều I/O và CPU.
 
-**Tại sao cần cập nhật Thống kê (Statistics)**
+**Lệnh VACUUM thường đi kèm với ANALYZE**
 
 Khi bạn chạy VACUUM ANALYZE, lệnh ANALYZE sẽ đi kèm để thu thập dữ liệu thống kê về phân phối dữ liệu trong các cột.
 - Optimizer (Bộ tối ưu hóa): Dựa vào các thống kê này (như số lượng hàng, giá trị phổ biến nhất, độ lệch dữ liệu) để quyết định chọn kế hoạch thực thi (Execution Plan) nào là tốt nhất (ví dụ: dùng Index Scan hay Sequential Scan).
