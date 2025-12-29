@@ -163,6 +163,51 @@ Có các Prepared Transactions (2PC) chưa được commit/rollback.
 Mẹo cho bạn:
 - Nhấn mạnh rằng bạn luôn ưu tiên điều chỉnh Autovacuum để nó chạy mượt mà thay vì để bảng bị Bloat rồi mới dùng đến VACUUM FULL, vì lệnh này gây gián đoạn dịch vụ rất lớn.
 
+**Tóm tắt các giai đoạn của một tiến trình VACUUM**
+
+Scan Heap: Quét các trang để tìm dead tuples.
+
+Vacuum Index: Xóa các con trỏ trỏ tới dead tuples trong các Index.
+
+Vacuum Heap: Giải phóng dead tuples trong bảng chính.
+
+Truncate: Nếu phần cuối của file bảng là trống, thu hồi và trả lại cho OS (chỉ với Vacuum thường).
+
+**Visibility Map là gì và nó giúp ích gì cho tiến trình Vacuum?**
+
+Visibility Map (VM) là một cấu trúc dữ liệu lưu trữ dưới dạng file (có đuôi _vm) đi kèm với mỗi bảng dữ liệu (heap).
+
+Mỗi trang (page) trong bảng sẽ được đại diện bởi 2 bit trong Visibility Map:
+
+Bit 0 (all-visible):
+- Nếu được bật, nghĩa là tất cả các tuple trong trang đó đều có thể nhìn thấy bởi tất cả các transaction hiện tại.
+- Điều này đồng nghĩa với việc trang đó không chứa dead tuples.
+
+Bit 1 (all-frozen):
+- Nếu được bật, nghĩa là tất cả các tuple trong trang đó đã được "đóng băng" (frozen), giúp quá trình vacuum ngăn chặn XID wraparound nhanh hơn.
+
+Vai trò đối với tiến trình VACUUM
+
+Đây là "vũ khí" giúp Vacuum chuyển từ việc quét toàn bộ (Full scan) sang quét có chọn lọc:
+
+Bỏ qua các trang sạch (Skip Pages):
+- Khi VACUUM chạy, nó sẽ kiểm tra VM trước.
+- Nếu một trang được đánh dấu là all-visible, Vacuum sẽ bỏ qua trang đó vì biết chắc chắn không có rác cần dọn.
+- Điều này giúp giảm thiểu cực lớn tải trọng I/O, đặc biệt với các bảng dữ liệu khổng lồ (vài TB) nhưng ít thay đổi.
+
+Tối ưu hóa Freezing:
+- Trong các phiên bản Postgres gần đây, VM giúp tiến trình vacuum xác định nhanh các trang cần đóng băng XID mà không cần đọc lại toàn bộ dữ liệu, giúp ngăn chặn lỗi Wraparound hiệu quả hơn.
+
+Ngoài việc giúp Vacuum, VM là yếu tố tiên quyết để tính năng Index-Only Scan hoạt động:
+
+Bình thường, Index không chứa thông tin về việc một tuple có còn "sống" hay không (do MVCC).
+
+Khi truy vấn, nếu Postgres thấy trang tương ứng trong Visibility Map được đánh dấu là all-visible, nó có thể lấy dữ liệu trực tiếp từ Index mà không cần tốn thêm một bước truy cập vào bảng chính (Heap fetch). Điều này giúp tăng tốc độ truy vấn lên gấp nhiều lần.
+
+**Làm sao để biết VM có đang hoạt động tốt không?**
+
+sử dụng extension pg_visibility
+
 
 
 # **Write-Ahead Logging (WAL)**
