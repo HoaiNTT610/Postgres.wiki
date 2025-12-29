@@ -106,3 +106,214 @@ C. Hỗ trợ Backup và Replication
 - archive_mode & archive_command: Dùng để đẩy các tệp WAL cũ ra một nơi lưu trữ an toàn (như S3 hoặc ổ đĩa khác) phục vụ cho việc khôi phục sau này.
 
 **So sánh nhanh: WAL vs. Data Files**
+
+WAL Files
+- Ghi tuần tự (Sequential)
+- Đảm bảo an toàn và phục hồi.
+- Thời điểm ghi: Ngay khi Commit.
+
+Data Files (Heaps/Indexes)
+- Ghi ngẫu nhiên (Random access)
+- Lưu trữ trạng thái hiện tại của dữ liệu.
+- Thời điểm ghi: Khi có Checkpoint (định kỳ).
+
+# **Slow Queries**
+
+**Câu hỏi: Làm thế nào để xác định các truy vấn chậm (Slow Queries)?**
+
+**Trả lời**
+
+xác định truy vấn chậm qua 3 kênh chính:
+
+Sử dụng pg_stat_statements (Khuyên dùng): 
+- Đây là một module mở rộng (extension) cung cấp bảng thống kê toàn bộ các câu lệnh SQL đã thực thi.
+- Ưu điểm: Cho biết tổng thời gian thực thi, số lần gọi, và lượng I/O của từng mẫu truy vấn.
+- Câu lệnh: SELECT query, total_exec_time, calls FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 10;
+
+Sử dụng Log File (log_min_duration_statement): 
+- Cấu hình tham số này trong postgresql.conf (ví dụ: đặt là 250ms). 
+- Mọi câu lệnh chạy lâu hơn mức này sẽ bị ghi vào log.
+- Cách dùng: Phân tích file log bằng công cụ như pgBadger để có biểu đồ trực quan.
+
+Sử dụng View pg_stat_activity: 
+- Giúp xem các câu lệnh đang chạy ngay tại thời điểm hiện tại.
+- Cách dùng: Tìm các query có trạng thái active và thời gian query_start đã lâu.
+
+# **EXPLAIN**
+
+**Câu hỏi: Sự khác biệt giữa EXPLAIN và EXPLAIN ANALYZE là gì?**
+
+**Trả lời:**
+
+Đây là công cụ để hiểu cách Optimizer (Bộ tối ưu hóa) làm việc:
+
+EXPLAIN:
+- Bản chất: Chỉ đưa ra kế hoạch dự kiến (Query Plan).
+- Hoạt động: Nó không thực thi câu lệnh SQL, chỉ dựa trên số liệu thống kê hiện có để đoán chi phí (cost).
+- Khi nào dùng: Khi muốn kiểm tra nhanh kế hoạch cho các câu lệnh nặng (như DELETE hoặc UPDATE hàng triệu dòng) mà không muốn làm thay đổi dữ liệu.
+
+EXPLAIN ANALYZE:
+- Bản chất: Đưa ra kế hoạch thực tế.
+- Hoạt động: Nó thực sự chạy câu lệnh SQL, đo đạc thời gian thực tế (runtime) và lượng tài nguyên đã tiêu thụ.
+- Khi nào dùng: Khi cần so sánh giữa dự đoán và thực tế để tìm ra nguyên nhân tại sao query chậm (ví dụ: do index bị hỏng hoặc thống kê sai).
+
+# **Cấu hình Memory**
+
+**Câu hỏi: Các tham số cấu hình (Memory) để tăng tốc Postgres?**
+
+**Trả lời:**
+
+Việc điều chỉnh RAM là yếu tố then chốt để Postgres hoạt động mượt mà:
+
+shared_buffers:
+- Vai trò: Lượng bộ nhớ dùng để lưu trữ dữ liệu (pages) đệm.
+- Cấu hình: Thường đặt từ 25% đến 40% tổng RAM của hệ thống.
+
+work_mem:
+- Vai trò: Bộ nhớ cấp cho mỗi tác vụ sắp xếp (ORDER BY, DISTINCT) hoặc nối bảng (JOIN).
+- Lưu ý: Nếu đặt quá thấp, Postgres sẽ phải ghi dữ liệu tạm xuống ổ đĩa (rất chậm).
+- Nếu đặt quá cao cho quá nhiều kết nối, server có thể bị treo (OOM).
+
+maintenance_work_mem:
+- Vai trò: Bộ nhớ cho các tác vụ quản trị như VACUUM, CREATE INDEX, ALTER TABLE.
+- Cấu hình: Nên đặt cao hơn work_mem vì các tác vụ này chạy ít thường xuyên nhưng cần tốc độ nhanh.
+
+effective_cache_size:
+- Vai trò: Một thông số "ước tính" cho Optimizer biết hệ thống có bao nhiêu bộ nhớ đệm (bao gồm cả RAM hệ điều hành).
+- Tác dụng: Giá trị này càng cao, Optimizer càng ưu tiên chọn Index Scan thay vì Sequential Scan.
+- Thường đặt khoảng 50% - 75% tổng RAM.
+
+**Làm sao để biết work_mem đã đủ chưa?**
+- kiểm tra log để tìm dòng chữ "temporary file"
+- nếu thấy nó xuất hiện, nghĩa là work_mem đang quá nhỏ
+
+# **HA & Scalability**
+
+## **Phân biệt Replication Đồng bộ và Bất đồng bộ**
+
+Trong PostgreSQL, sự khác biệt chính nằm ở thời điểm Primary (Server chính) báo xác nhận "Thành công" cho ứng dụng.
+
+**Asynchronous Replication (Bất đồng bộ - Mặc định):**
+
+Cơ chế: Primary ghi dữ liệu vào WAL cục bộ, báo thành công cho ứng dụng ngay lập tức, sau đó mới gửi dữ liệu WAL sang Standby.
+
+Ưu điểm: Hiệu năng ghi cực nhanh (Low Latency). Nếu Standby gặp sự cố hoặc mạng chậm, Primary vẫn hoạt động bình thường.
+
+Nhược điểm: Có rủi ro mất dữ liệu (Data Loss). Nếu Primary chết trước khi kịp gửi WAL sang Standby, dữ liệu đó sẽ biến mất.
+
+**Synchronous Replication (Đồng bộ):**
+
+Cơ chế: Primary gửi WAL sang Standby và đợi phản hồi xác nhận từ Standby rồi mới báo thành công cho ứng dụng.
+
+Ưu điểm: Đảm bảo an toàn dữ liệu tuyệt đối (Zero Data Loss). Dữ liệu luôn tồn tại ở ít nhất 2 nơi.
+
+Nhược điểm: Hiệu năng ghi bị chậm lại (Latency tăng cao) vì phải đợi mạng và đợi Standby ghi đĩa. Nếu Standby chết, Primary có thể bị "treo" không cho ghi tiếp.
+
+Tóm lại: Đây là bài toán đánh đổi giữa Performance (Hiệu năng) và Durability (An toàn dữ liệu).
+
+## **Streaming Replication**
+
+Streaming Replication là cơ chế đồng bộ dữ liệu mặc định của Postgres từ phiên bản 9.0 trở đi.
+
+**Cách thức vận hành:**
+
+Một tiến trình gọi là WalSender trên Primary sẽ duy trì một kết nối TCP liên tục tới Standby.
+
+Trên Standby, tiến trình WalReceiver sẽ kết nối tới Primary để yêu cầu dữ liệu.
+
+Ngay khi có thay đổi trên Primary, dữ liệu nhật ký giao dịch (WAL) sẽ được "stream" (đẩy) trực tiếp qua kết nối TCP này.
+
+Standby nhận được dữ liệu và ghi vào file WAL của nó, sau đó tiến trình Startup process sẽ thực thi (replay) các thay đổi đó vào Data Files của Standby để dữ liệu khớp với Primary.
+
+**Lợi ích: **
+
+Độ trễ (Replication Lag) rất thấp, thường chỉ tính bằng mili giây.
+
+## **Auto-Failover**
+
+Công cụ quản lý Failover tự động (Auto-Failover)
+
+Streaming Replication của Postgres không có khả năng tự động nhận diện Primary chết để bầu Standby lên thay. 
+
+Vì vậy, ta cần các công cụ quản lý:
+
+**Patroni (Phổ biến nhất):**
+
+Sử dụng một "nguồn tin cậy" (Distributed Configuration Store - DCS) như etcd hoặc Consul để quản lý trạng thái Cluster.
+
+Patroni chạy như một bot giám sát bên cạnh mỗi instance Postgres. Nếu Primary chết, các instance còn lại sẽ tự bầu chọn (Leader Election) qua etcd và cấu hình lại hệ thống chỉ trong vài giây.
+
+**repmgr (Replication Manager):**
+
+Công cụ truyền thống, dễ cấu hình hơn Patroni nhưng khả năng tự động hóa và độ tin cậy trong các tình huống mạng chập chờn (Network Partition) không cao bằng.
+
+**Pacemaker/Corosync:**
+
+Giải pháp cấp độ hệ điều hành, quản lý Virtual IP (VIP). Phức tạp và khó bảo trì hơn nên hiện nay ít dùng cho Postgres so với Patroni.
+
+**Làm thế nào để giảm Replication Lag trong hệ thống có lượng ghi cực lớn?**
+
+Trả lời: 
+- 1. Kiểm tra băng thông mạng giữa Primary và Standby. 
+- 2. Tăng cấu hình max_wal_senders và max_replication_slots. 
+- 3. Kiểm tra I/O trên Standby (nếu Standby ghi đĩa chậm, nó sẽ không kịp Replay WAL). 
+- 4. Cân nhắc tách bớt các truy vấn READ nặng sang các Standby khác để giảm tải cho tiến trình phục hồi.
+
+# **Tình huống**
+
+## **CPU vọt lên 100%**
+
+**CPU vọt lên 100%, bạn sẽ làm gì?**
+
+đầu tiên là xác định nguyên nhân thật nhanh để tránh downtime
+- Bước 1: Kiểm tra từ tầng OS: Sử dụng lệnh top hoặc htop để xác nhận xem CPU bị chiếm dụng bởi các tiến trình postgres (user space) hay do hệ thống (system/iowait).
+- Bước 2: Phân tích pg_stat_activity: Đây là công cụ quan trọng nhất. Tôi sẽ chạy truy vấn để tìm các câu lệnh đang ở trạng thái active và đã chạy lâu:
+
+     SELECT pid, user, client_addr, query, now() - query_start AS duration
+     FROM pg_stat_activity 
+     WHERE state = 'active' ORDER BY duration DESC;
+
+- Bước 3: Kiểm tra Khóa (Locks): CPU có thể cao do các tiến trình đang chờ đợi nhau. Tôi sẽ kiểm tra xem có truy vấn nào đang giữ khóa độc quyền và chặn các truy vấn khác hay không thông qua view pg_locks.
+- Bước 4: Kiểm tra Tiến trình chạy nền: Xem autovacuum có đang hoạt động quá mức trên các bảng lớn hay không.
+
+**Hướng xử lý nhanh:**
+- Nếu do một vài query "xấu" (thiếu index): Sử dụng pg_terminate_backend(pid) để ngắt tạm thời và yêu cầu dev tối ưu lại.
+- Nếu do lưu lượng tăng đột biến: Cân nhắc tăng tài nguyên hoặc giới hạn kết nối qua PgBouncer.
+
+## **Database bị phình to (Bloat) quá mức dù đã chạy Auto-vacuum**
+
+Bloat xảy ra khi không gian của các "dead tuples" không được giải phóng.
+- Nếu Auto-vacuum không xử lý được, thường là do có thứ gì đó đang "giữ chân" nó.
+
+Bước 1: Tìm "Kẻ giữ chân" (Prevention of Cleanup):
+
+Long-running Transactions: 
+- Một transaction mở quá lâu sẽ khiến Vacuum không thể dọn dẹp các bản ghi cũ hơn transaction đó. 
+- Kiểm tra bằng:
+
+     SELECT pid, xact_start, now() - xact_start AS duration 
+      FROM pg_stat_activity WHERE state <> 'idle' ORDER BY 2;
+
+Abandoned Replication Slots: 
+- Nếu có một replication slot không hoạt động nhưng vẫn tồn tại, nó sẽ bắt Postgres giữ lại toàn bộ WAL và các phiên bản dữ liệu cũ.
+
+Orphaned Prepared Transactions:
+- Các giao dịch 2-phase commit bị "treo".
+
+Bước 2: Đo lường mức độ Bloat
+- Sử dụng các script như pgstattuple để biết chính xác bảng đang lãng phí bao nhiêu % dung lượng.
+
+Bước 3: Xử lý triệt để (The Cure):
+
+pg_repack (Khuyên dùng):
+- Đây là công cụ tuyệt vời nhất.
+- Nó cho phép xây dựng lại bảng và index theo cách "online", tức là không gây khóa bảng (vẫn cho phép Read/Write).
+
+VACUUM FULL:
+- Chỉ dùng nếu có thể chấp nhận downtime hoàn toàn, vì nó sẽ khóa chặt bảng.
+
+Reindex:
+- Nếu chỉ index bị bloat, chạy REINDEX TABLE CONCURRENTLY để xây dựng lại index mà không chặn ghi.
+
+
+
