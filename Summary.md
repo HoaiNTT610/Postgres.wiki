@@ -161,6 +161,18 @@ Có một Replication Slot bị treo không phản hồi.
 
 Có các Prepared Transactions (2PC) chưa được commit/rollback.
 
+Ví dụ kịch bản:
+- 10:00 AM: Mở một Transaction A (có thể chỉ là một lệnh SELECT lớn hoặc quên chưa COMMIT).
+- 10:05 AM: Hàng loạt lệnh UPDATE ở các phiên bản khác tạo ra 1GB dead tuples.
+- 10:10 AM: Auto-vacuum chạy. Nó muốn dọn 1GB kia.
+
+Kết quả: VACUUM kiểm tra và thấy Transaction A vẫn đang chạy từ lúc 10:00. Nó không biết liệu Transaction A có cần đọc các bản ghi cũ kia không, nên nó bỏ qua (skip) việc dọn dẹp các bản ghi đó.
+
+Cách kiểm soát và khắc phục:
+- Sử dụng view pg_stat_activity để tìm các transaction chạy quá thời gian cho phép.
+- Cấu hình idle_in_transaction_session_timeout: Tự động ngắt các kết nối "treo" quá lâu.
+- Giám sát Bloat: Sử dụng các extension như pgstattuple để kiểm tra tỷ lệ "rác" trong bảng.
+
 Mẹo cho bạn:
 - Nhấn mạnh rằng bạn luôn ưu tiên điều chỉnh Autovacuum để nó chạy mượt mà thay vì để bảng bị Bloat rồi mới dùng đến VACUUM FULL, vì lệnh này gây gián đoạn dịch vụ rất lớn.
 
