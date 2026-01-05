@@ -493,18 +493,16 @@ Một DBA thực chiến sẽ tập trung vào:
 
 ## **CPU vọt lên 100%**
 
-**CPU vọt lên 100%, bạn sẽ làm gì?**
-
-đầu tiên là xác định nguyên nhân thật nhanh để tránh downtime
-- Bước 1: Kiểm tra từ tầng OS: Sử dụng lệnh top hoặc htop để xác nhận xem CPU bị chiếm dụng bởi các tiến trình postgres (user space) hay do hệ thống (system/iowait).
-- Bước 2: Phân tích pg_stat_activity: Đây là công cụ quan trọng nhất. Tôi sẽ chạy truy vấn để tìm các câu lệnh đang ở trạng thái active và đã chạy lâu:
+**Đầu tiên là xác định nguyên nhân thật nhanh để tránh downtime**
+- Bước 1: Sử dụng lệnh top hoặc htop để xác nhận xem CPU bị chiếm dụng bởi các tiến trình postgres (truy vấn bởi users) hay do hệ thống (tiến trình nền).
+- Bước 2: Phân tích pg_stat_activity để tìm các câu lệnh đang ở trạng thái active và đã chạy lâu:
 
      SELECT pid, user, client_addr, query, now() - query_start AS duration
      FROM pg_stat_activity 
      WHERE state = 'active' ORDER BY duration DESC;
 
-- Bước 3: Kiểm tra Khóa (Locks): CPU có thể cao do các tiến trình đang chờ đợi nhau. Tôi sẽ kiểm tra xem có truy vấn nào đang giữ khóa độc quyền và chặn các truy vấn khác hay không thông qua view pg_locks.
-- Bước 4: Kiểm tra Tiến trình chạy nền: Xem autovacuum có đang hoạt động quá mức trên các bảng lớn hay không.
+- Bước 3: Kiểm tra Khóa (Locks) thông qua view pg_locks. CPU có thể cao do các tiến trình đang chờ đợi nhau
+- Bước 4: Xem autovacuum có đang hoạt động quá mức trên các bảng lớn hay không.
 
 **Hướng xử lý nhanh:**
 - Nếu do một vài query "xấu" (thiếu index): Sử dụng pg_terminate_backend(pid) để ngắt tạm thời và yêu cầu dev tối ưu lại.
