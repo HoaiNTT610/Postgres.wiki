@@ -5,7 +5,8 @@
 **Trả lời:**
 
 **MVCC (Multi-Version Concurrency Control)**
-- là cơ chế kiểm soát truy cập đồng thời cho phép nhiều người dùng đọc và ghi vào cơ sở dữ liệu cùng lúc mà không xung đột.
+- là cơ chế kiểm soát truy cập đồng thời
+- cho phép nhiều người dùng đọc và ghi vào cơ sở dữ liệu cùng lúc mà không xung đột.
 
 Trong các hệ thống dùng cơ chế Locking truyền thống:
 - khi một tiến trình đang Ghi (Write), nó sẽ khóa hàng đó lại khiến tiến trình Đọc (Read) phải chờ và ngược lại
