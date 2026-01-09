@@ -46,7 +46,8 @@ PostgreSQL comes with two default tablespaces:
 
 **Layout of a Heap Table File**
 
-Inside a data file (heap table, index, free space map, and visibility map), it is divided into pages (or blocks)
+Inside a data file (heap table, index, free space map, and visibility map)
+- it is divided into many pages (or many blocks)
 - fixed length of a page: default 8192 bytes (8 KB)
 - The pages are numbered sequentially from 0, and these numbers are called block numbers. 
 - If the file is full, PostgreSQL adds a new empty page to the end of the file to increase the file size.
