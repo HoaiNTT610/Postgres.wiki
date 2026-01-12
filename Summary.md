@@ -341,6 +341,35 @@ effective_cache_size:
 - kiểm tra log để tìm dòng chữ "temporary file"
 - nếu thấy nó xuất hiện, nghĩa là work_mem đang quá nhỏ
 
+# **shared_buffers và work_mem**
+
+shared_buffers
+- Toàn bộ các tiến trình (backend processes) dùng chung
+- Lưu trữ các data blocks (pages) được đọc từ đĩa hoặc các "dirty pages" chờ ghi xuống đĩa (Caching).
+- Cấp phát ngay khi Database khởi động.
+
+work_mem
+- Cấp phát riêng cho từng thao tác trong một câu truy vấn của một session.
+- Dùng cho các thao tác xử lý dữ liệu như: Sort, Hash Join, Distinct, Group By
+- Cấp phát linh hoạt khi thực hiện truy vấn.
+
+**Rủi ro khi thiết lập work_mem quá cao**
+
+Cạn kiệt RAM hệ thống
+- work_mem không phải là giới hạn cho mỗi user
+- mà là giới hạn cho mỗi thao tác (node) trong một query plan
+- Ví dụ: Một câu truy vấn có 4 thao tác Hash Join và Sort, nếu bạn set work_mem = 256MB, câu lệnh đó có thể ngốn tới 4 * 256MB = 1GB RAM
+- Nếu có 100 kết nối đồng thời cùng chạy query tương tự, hệ thống sẽ cần 100GB RAM — con số dễ dàng vượt quá khả năng của server
+
+OOM Killer (Out Of Memory):
+- Khi RAM bị cạn kiệt, hệ điều hành (thường là Linux) sẽ kích hoạt cơ chế OOM Killer để bảo vệ hệ thống bằng cách "giết" các tiến trình đang chiếm dụng nhiều RAM.
+- Nếu tiến trình PostgreSQL bị giết, database sẽ bị crash và phải thực hiện recovery khi khởi động lại, gây gián đoạn dịch vụ
+
+Swap:
+- Nếu RAM hết, OS có thể đẩy dữ liệu sang ổ đĩa (Swap).
+- Điều này khiến hiệu năng giảm sút nghiêm trọng (thậm chí chậm hơn cả việc để Postgres tự dùng đĩa cho các thao tác sort).
+
+
 # **HA & Scalability**
 
 ## **Phân biệt Replication Đồng bộ và Bất đồng bộ**
