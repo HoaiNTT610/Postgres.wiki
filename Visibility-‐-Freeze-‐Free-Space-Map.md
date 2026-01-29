@@ -68,3 +68,5 @@ Như vậy, VM All-Frozen bit giúp VACUUM giảm I/O, còn FM là cơ chế ch�
 Về mặt ý nghĩa: nếu page có trong FM thì All-Frozen bit trong VM cũng bằng 1
 - Tuy nhiên: FM và VM All-Frozen bit không luôn đồng bộ 100% 
 - Bởi vì : Cập nhật VM và FM diễn ra độc lập
+
+# **Free Space Map – FSM**
