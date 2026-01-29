@@ -1,0 +1,47 @@
+Visibility Map (VM) lưu 2 bit cho mỗi page: all-visible và all-frozen. 
+
+**All-Frozen Bit**
+- Bit này trong visibility map đánh dấu page mà tất cả các tuple đã được freeze.
+- Freeze là quá trình convert các XID cũ sang FrozenXID để tránh transaction ID wraparound.
+
+Lợi ích:
+- Autovacuum có thể skip page này.
+- Giảm overhead khi scan table.
+
+**All-Visible Bit**
+- Bit này trong visibility map đánh dấu page mà tất cả tuple đều visible với tất cả transaction hiện tại.
+
+Lợi ích:
+- Sequential scan có thể bỏ qua kiểm tra visibility của tuple → tăng tốc scan.
+
+**VACUUM và ANALYZE sử dụng VM**
+
+VACUUM:
+- Nếu all-visible = 1 → page không có tuple chết → skip.
+- Nếu all-frozen = 1 → page không cần freeze nữa → skip.
+
+ANALYZE:
+- Có thể dùng VM để chỉ scan page có dữ liệu mới → tiết kiệm thời gian.
+- VM giúp tăng hiệu năng đáng kể cho maintenance operations.
+
+**Hint bits + VM**
+
+Hint bits: nằm trong heap page, đánh dấu tuple đã visible cho tất cả các transaction cũ → giảm kiểm tra visibility.
+
+Kết hợp VM + hint bits:
+- VM = tất cả các page đều visible → index-only scan skip heap.
+- Hint bits giúp xác nhận từng tuple visible nhanh mà không phải WAL.
+
+**VACUUM, FREEZE, và XID wraparound** — cơ chế bảo trì thiết yếu
+
+Vì mỗi UPDATE/DELETE sinh phiên bản cũ (dead tuple), PostgreSQL dùng VACUUM để: 
+- (1) giải phóng không gian, 
+- (2) cập nhật visibility map, 
+- (3) freeze các XID cũ để tránh wraparound. 
+
+Vacuum có cơ chế autovacuum chạy tự động theo threshold. 
+
+Freeze: 
+- khi một tuple có xmin rất cũ (đến ngưỡng), VACUUM sẽ set xmin thành FrozenXID (đại diện là “always-visible”) để không còn phụ thuộc vào XID cũ nữa. 
+- Nếu không làm kịp, XID sẽ “wrap around” (vòng) và gây mất dữ liệu/consistency. 
+- Bạn có thể kiểm tra age(relfrozenxid) trong pg_class để xem mức độ gần wraparound
