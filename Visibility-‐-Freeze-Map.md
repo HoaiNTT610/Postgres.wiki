@@ -1,3 +1,5 @@
+# **Visibility Map (VM)**
+
 Visibility Map (VM) lưu 2 bit cho mỗi page: all-visible và all-frozen. 
 
 **All-Frozen Bit**
@@ -45,3 +47,24 @@ Freeze:
 - khi một tuple có xmin rất cũ (đến ngưỡng), VACUUM sẽ set xmin thành FrozenXID (đại diện là “always-visible”) để không còn phụ thuộc vào XID cũ nữa. 
 - Nếu không làm kịp, XID sẽ “wrap around” (vòng) và gây mất dữ liệu/consistency. 
 - Bạn có thể kiểm tra age(relfrozenxid) trong pg_class để xem mức độ gần wraparound
+
+# **Freeze Map (FM)**
+
+- Page nào đã “frozen” hoàn toàn thì được đánh dấu
+- giúp VACUUM skip page mà không cần đọc heap
+
+**Tại sao đã có FM nhưng vẫn có All-Frozen bit trong VM như nào**
+
+All-Frozen bit trong VM tồn tại để VACUUM check nhanh mà không cần truy FM hoặc heap.
+
+Cụ thể:
+
+VACUUM đọc VM → xem All-Frozen bit.
+- Nếu 1 → toàn bộ page đã frozen → skip page.
+- Nếu 0 → cần đọc heap page để freeze các tuple → có thể cập nhật FM sau khi freeze xong.
+
+Như vậy, VM All-Frozen bit giúp VACUUM giảm I/O, còn FM là cơ chế chính để quản lý trạng thái freeze lâu dài.
+
+Về mặt ý nghĩa: nếu page có trong FM thì All-Frozen bit trong VM cũng bằng 1
+- Tuy nhiên: FM và VM All-Frozen bit không luôn đồng bộ 100% 
+- Bởi vì : Cập nhật VM và FM diễn ra độc lập
