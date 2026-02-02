@@ -84,6 +84,22 @@ INSERT 2: tuple #2 size = 200 bytes
 - pd_lower = 28 + 4 = 32
 - free_space = 7872 - 32 = 7840 bytes
 
+**Layout of a Heap tuple**
+
+Tuple được phân làm 2 loại
+- usual data tuples
+- and TOAST tuples
+
+The usual tuple structure
+
+<img width="671" height="121" alt="image" src="https://github.com/user-attachments/assets/2e5b4591-477c-4658-ae02-138eb32753c7" />
+
+- t_xmin: ID của transaction đã chèn tuple này vào bảng
+- t_xmax: ID của giao dịch đã xóa hoặc cập nhật tuple này
+- t_cid
+- t_ctid: giá trị t_ctid theo format (vị trí block chứa tupe, vị trí tupe trong block)
+
+
 # **Database Performance**
 
 <img width="1006" height="555" alt="image" src="https://github.com/user-attachments/assets/e7b57a8f-0fa3-453c-979b-dfa66941cc41" />
