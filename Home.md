@@ -124,7 +124,7 @@ Tuple được phân làm 2 loại
 - and TOAST tuples
 + row quá lớn (text, jsonb, bytea, array…)
 + PostgreSQL không trọn vẹn vào heap page
-+ Khi đó: Heap tuple chỉ giữ pointer, không giữ dữ liệu thật
++ Khi đó: Heap tuple chỉ giữ pointer, Data thật nằm trong TOAST table
 </pre>
 
 The usual tuple structure
