@@ -2,7 +2,7 @@ https://www.interdb.jp/pg/pgsql01/02.html
 
 # **Database Cluster**
 
-## **Logical structure**
+## **Database Cluster Logical structure**
 
 <img width="688" height="195" alt="image" src="https://github.com/user-attachments/assets/999e415a-8345-43d8-a5b0-13571fd0886e" />
 
@@ -13,7 +13,7 @@ https://www.interdb.jp/pg/pgsql01/02.html
      SELECT relname, oid FROM pg_class WHERE relname = 'sampletbl'
 
 
-## **Physical Structure**
+## **Database Cluster Physical Structure**
 
 variable PGDATA: thư mục hiện tại của Database Cluster
 
@@ -30,7 +30,7 @@ each table has two associated files:
 
 # **Heap Table**
 
-**Layout of a Heap Table File**
+**Layout of a Heap Table**
 
 Inside a data file (heap table, index, free space map, and visibility map)
 - it is divided into many pages (or many blocks)
@@ -40,7 +40,18 @@ Inside a data file (heap table, index, free space map, and visibility map)
 
 <img width="815" height="359" alt="image" src="https://github.com/user-attachments/assets/7678cf0f-a81a-4353-9bfc-6a983ab153cc" />
 
-**Layout thực sự của 1 PostgreSQL heap page (8 KB)**
+Một heap table = một file vật lý = chứa nhiều heap page (block)
+<pre>
+Khi bạn tạo bảng: CREATE TABLE users (...);
+PostgreSQL tạo:
+- 1 heap file chính (chứa dữ liệu row)
+- các file phụ:
++ FSM (Free Space Map)
++ VM (Visibility Map)
++ index files (nếu có)
+</pre>
+
+**Layout of heap page**
 
 <img width="718" height="407" alt="image" src="https://github.com/user-attachments/assets/88511c7f-9847-4da0-94c8-c653fa6dbed1" />
 
