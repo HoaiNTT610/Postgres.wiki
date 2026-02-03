@@ -30,7 +30,7 @@ each table has two associated files:
 
 # **Heap Table**
 
-**Layout of a Heap Table**
+## **Heap Table**
 
 Inside a data file (heap table, index, free space map, and visibility map)
 - it is divided into many pages (or many blocks)
@@ -51,7 +51,7 @@ PostgreSQL tạo:
 + index files (nếu có)
 </pre>
 
-**Layout of heap page**
+## **Heap page**
 
 <img width="718" height="407" alt="image" src="https://github.com/user-attachments/assets/88511c7f-9847-4da0-94c8-c653fa6dbed1" />
 
@@ -79,9 +79,7 @@ INSERT 2: tuple #2 size = 200 bytes
 - pd_lower = 28 + 4 = 32
 - free_space = 7872 - 32 = 7840 bytes
 
-# **Heap tuple**
-
-**Layout of a Heap tuple**
+## **Heap tuple**
 
 Tuple được phân làm 2 loại
 - usual data tuples
