@@ -79,6 +79,41 @@ INSERT 2: tuple #2 size = 200 bytes
 - pd_lower = 28 + 4 = 32
 - free_space = 7872 - 32 = 7840 bytes
 
+### **Heap Page- Insert**
+
+<img width="381" height="386" alt="image" src="https://github.com/user-attachments/assets/7cda6d6b-4c53-4b78-a8d8-fd219454a08b" />
+
+### **Heap Page- Update**
+
+**UPDATE thường**
+
+Ví dụ: UPDATE users SET email = 'x' WHERE id = 1;
+
+<img width="394" height="296" alt="image" src="https://github.com/user-attachments/assets/4e28681f-b458-47c8-af1a-f121cad16e7d" />
+
+**HOT UPDATE (Heap-Only Tuple)**
+
+Điều kiện:
+- Không update column có index
+- Cùng page còn free space
+
+<img width="393" height="394" alt="image" src="https://github.com/user-attachments/assets/23e4558a-d582-4beb-9443-fbbc0e012cd0" />
+
+### **Heap Page- Delete**
+
+**DELETE (chưa VACUUM)**
+
+<img width="394" height="401" alt="image" src="https://github.com/user-attachments/assets/0b29f3c6-1a67-490c-844c-827526c0dab9" />
+
+**Sau VACUUM**
+
+<img width="394" height="375" alt="image" src="https://github.com/user-attachments/assets/6b045386-094c-4816-885f-ffede0308738" />
+
+**VACUUM FULL / CLUSTER**
+
+<img width="384" height="325" alt="image" src="https://github.com/user-attachments/assets/d6aaad5f-2ef2-4715-8049-190aab2b8de9" />
+
+
 ## **Heap tuple**
 
 Tuple được phân làm 2 loại
