@@ -1,8 +1,8 @@
 https://www.interdb.jp/pg/pgsql01/02.html
 
-# **Database Cluster, Databases and Tables**
+# **Database Cluster**
 
-**Logical structure of a database cluster**
+## **Logical structure**
 
 <img width="688" height="195" alt="image" src="https://github.com/user-attachments/assets/999e415a-8345-43d8-a5b0-13571fd0886e" />
 
@@ -13,7 +13,7 @@ https://www.interdb.jp/pg/pgsql01/02.html
      SELECT relname, oid FROM pg_class WHERE relname = 'sampletbl'
 
 
-**Physical Structure of Database Cluster**
+## **Physical Structure**
 
 variable PGDATA: thư mục hiện tại của Database Cluster
 
@@ -28,23 +28,7 @@ each table has two associated files:
 - suffixed with ‘_fsm’: free space map
 - suffixed with ‘_vm’: visibility map
 
-**Tablespaces**
-
-A tablespace is an additional data area outside the base directory
-
-<img width="721" height="412" alt="image" src="https://github.com/user-attachments/assets/50ae4613-6de4-48b5-bc6a-cc4ea7cb50ab" />
-
-Trong hình:
-- $PGDATA/pg_tblspc/: chứa các symbolic link trỏ đến vị trí vật lý của các tablespace ngoài thư mục $PGDATA/
-- 16386 (new_tblspc): Đây là một symbolic link được đặt tên theo OID của tablespace mới (tên là new_tblspc). 
-- Liên kết này trỏ đến vị trí lưu trữ thực tế của tablespace new_tblspc
-
-
-A tablespace is a disk location where the physical data files of database objects (tables, indexes, sequences, etc.) are stored
-
-PostgreSQL comes with two default tablespaces:
- - The pg_default tablespace is where PostgreSQL stores all database objects (tables, indexes, sequences, etc.) unless you explicitly specify a different tablespace.
-- The pg_global tablespace stores shared system catalogs that are global to all databases within a single PostgreSQL instance.
+# **Heap Table**
 
 **Layout of a Heap Table File**
 
@@ -84,6 +68,8 @@ INSERT 2: tuple #2 size = 200 bytes
 - pd_lower = 28 + 4 = 32
 - free_space = 7872 - 32 = 7840 bytes
 
+# **Heap tuple**
+
 **Layout of a Heap tuple**
 
 Tuple được phân làm 2 loại
@@ -99,14 +85,25 @@ The usual tuple structure
 - t_cid
 - t_ctid: giá trị t_ctid theo format (vị trí block chứa tupe, vị trí tupe trong block)
 
-
-# **Database Performance**
-
-<img width="1006" height="555" alt="image" src="https://github.com/user-attachments/assets/e7b57a8f-0fa3-453c-979b-dfa66941cc41" />
-
-**Tuning Parameters**
-
 # **Table space**
+
+**Tablespaces**
+
+A tablespace is an additional data area outside the base directory
+
+<img width="721" height="412" alt="image" src="https://github.com/user-attachments/assets/50ae4613-6de4-48b5-bc6a-cc4ea7cb50ab" />
+
+Trong hình:
+- $PGDATA/pg_tblspc/: chứa các symbolic link trỏ đến vị trí vật lý của các tablespace ngoài thư mục $PGDATA/
+- 16386 (new_tblspc): Đây là một symbolic link được đặt tên theo OID của tablespace mới (tên là new_tblspc). 
+- Liên kết này trỏ đến vị trí lưu trữ thực tế của tablespace new_tblspc
+
+
+A tablespace is a disk location where the physical data files of database objects (tables, indexes, sequences, etc.) are stored
+
+PostgreSQL comes with two default tablespaces:
+ - The pg_default tablespace is where PostgreSQL stores all database objects (tables, indexes, sequences, etc.) unless you explicitly specify a different tablespace.
+- The pg_global tablespace stores shared system catalogs that are global to all databases within a single PostgreSQL instance.
 
 Sử dụng Tablespace để:
 - phân tán dữ liệu và chỉ mục qua nhiều đĩa hoặc hệ thống lưu trữ khác nhau. 
@@ -116,34 +113,10 @@ Về mặt kỹ thuật, Tablespace hoạt động bằng cách tạo một liê
 
 Khi PostgreSQL cần truy cập bảng hoặc chỉ mục trong Tablespace đó, nó theo liên kết tượng trưng này để tìm dữ liệu trên đĩa tương ứng.
 
-# **Page Layout Optimizer**
 
-Page Layout Optimizer không phải là một module độc lập với tên gọi này trong PostgreSQL. 
+# **Database Performance**
 
-Đây là tập hợp các cơ chế và thuật toán trong Storage Engine giúp:
-- Tối ưu sử dụng không gian trong một page
-- Giảm fragmentation
-- Giảm I/O khi đọc page
-- Hỗ trợ HOT updates (Heap-Only Tuple)
-- Hỗ trợ VACUUM thu hồi space
+<img width="1006" height="555" alt="image" src="https://github.com/user-attachments/assets/e7b57a8f-0fa3-453c-979b-dfa66941cc41" />
 
-Cơ chế “optimizer” thực tế trong PostgreSQL
 
-INSERT
-- PostgreSQL tìm page có free space ≥ tuple size
-- Chọn page tối ưu (FSM) → tránh random I/O
-
-UPDATE
-- Nếu HOT update: đặt tuple mới cùng page
-- Nếu không đủ space → insert page khác, cắt cột HOT chain
-
-DELETE
-- Không xóa tuple vật lý ngay
-- Đánh dấu dead, VACUUM dọn dẹp
-- Giữ layout page ổn định
-
-VACUUM FULL / CLUSTER
-- Dồn toàn bộ tuples lên đầu page / segment
-- Giảm fragmentation
-- Tối ưu layout trên toàn database
 
