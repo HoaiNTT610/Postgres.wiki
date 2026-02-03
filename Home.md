@@ -116,9 +116,16 @@ Ví dụ: UPDATE users SET email = 'x' WHERE id = 1;
 
 ## **Heap tuple**
 
+<pre>
 Tuple được phân làm 2 loại
 - usual data tuples
++ Kích thước ≤ ~2KB
++ Lưu trọn vẹn trong heap page
 - and TOAST tuples
++ row quá lớn (text, jsonb, bytea, array…)
++ PostgreSQL không trọn vẹn vào heap page
++ Khi đó: Heap tuple chỉ giữ pointer, không giữ dữ liệu thật
+</pre>
 
 The usual tuple structure
 
@@ -128,6 +135,12 @@ The usual tuple structure
 - t_xmax: ID của giao dịch đã xóa hoặc cập nhật tuple này
 - t_cid
 - t_ctid: giá trị t_ctid theo format (vị trí block chứa tupe, vị trí tupe trong block)
+
+**Giải thích thêm về t_cid**
+
+Dùng để Phân biệt nhiều câu lệnh trong cùng 1 transaction
+
+
 
 # **Table space**
 
