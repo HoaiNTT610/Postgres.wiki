@@ -1,8 +1,6 @@
 https://www.interdb.jp/pg/pgsql01/02.html
 
-# **Database Cluster**
-
-## **Database Cluster Logical structure**
+# **Database Cluster Logical structure**
 
 <img width="688" height="195" alt="image" src="https://github.com/user-attachments/assets/999e415a-8345-43d8-a5b0-13571fd0886e" />
 
@@ -13,7 +11,7 @@ https://www.interdb.jp/pg/pgsql01/02.html
      SELECT relname, oid FROM pg_class WHERE relname = 'sampletbl'
 
 
-## **Database Cluster Physical Structure**
+# **Database Cluster Physical Structure**
 
 variable PGDATA: thư mục hiện tại của Database Cluster
 
@@ -29,8 +27,6 @@ each table has two associated files:
 - suffixed with ‘_vm’: visibility map
 
 # **Heap Table**
-
-## **Heap Table**
 
 Inside a data file (heap table, index, free space map, and visibility map)
 - it is divided into many pages (or many blocks)
@@ -51,7 +47,7 @@ PostgreSQL tạo:
 + index files (nếu có)
 </pre>
 
-## **Heap page**
+# **Heap page**
 
 <img width="718" height="407" alt="image" src="https://github.com/user-attachments/assets/88511c7f-9847-4da0-94c8-c653fa6dbed1" />
 
@@ -79,11 +75,11 @@ INSERT 2: tuple #2 size = 200 bytes
 - pd_lower = 28 + 4 = 32
 - free_space = 7872 - 32 = 7840 bytes
 
-### **Heap Page- Insert**
+## **Heap Page- Insert**
 
 <img width="381" height="386" alt="image" src="https://github.com/user-attachments/assets/7cda6d6b-4c53-4b78-a8d8-fd219454a08b" />
 
-### **Heap Page- Update**
+## **Heap Page- Update**
 
 **UPDATE thường**
 
@@ -99,7 +95,7 @@ Ví dụ: UPDATE users SET email = 'x' WHERE id = 1;
 
 <img width="393" height="394" alt="image" src="https://github.com/user-attachments/assets/23e4558a-d582-4beb-9443-fbbc0e012cd0" />
 
-### **Heap Page- Delete**
+## **Heap Page- Delete**
 
 **DELETE (chưa VACUUM)**
 
@@ -114,7 +110,7 @@ Ví dụ: UPDATE users SET email = 'x' WHERE id = 1;
 <img width="384" height="325" alt="image" src="https://github.com/user-attachments/assets/d6aaad5f-2ef2-4715-8049-190aab2b8de9" />
 
 
-## **Heap tuple**
+# **Heap tuple**
 
 <pre>
 Tuple được phân làm 2 loại
