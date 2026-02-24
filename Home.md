@@ -1,6 +1,6 @@
 https://www.interdb.jp/pg/pgsql01/02.html
 
-# **Database Cluster Logical structure**
+# **Database Cluster Logical**
 
 <img width="688" height="195" alt="image" src="https://github.com/user-attachments/assets/999e415a-8345-43d8-a5b0-13571fd0886e" />
 
@@ -11,7 +11,7 @@ https://www.interdb.jp/pg/pgsql01/02.html
      SELECT relname, oid FROM pg_class WHERE relname = 'sampletbl'
 
 
-# **Database Cluster Physical Structure**
+# **Database Cluster Physical**
 
 variable PGDATA: thư mục hiện tại của Database Cluster
 
