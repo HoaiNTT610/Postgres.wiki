@@ -49,3 +49,35 @@ Các thành phần cốt lõi (Biểu tượng hàng dưới)
 - Plan Space:
 + Tập hợp tất cả các cách khả thi để thực hiện một truy vấn (không gian này có thể rất lớn với các truy vấn phức tạp).
 </pre>
+
+**Tận dụng EXPLAIN (ANALYZE, BUFFERS) để xem Execution Plans:**
+<pre>
+ANALYZE:
+- Buộc PostgreSQL phải thực sự chạy truy vấn.
+- Thay vì chỉ đoán, nó sẽ đếm chính xác có bao nhiêu dòng được trả về.
+
+BUFFERS:
+Cho bạn biết dữ liệu đến từ đâu.
+- shared hit: Dữ liệu đã có sẵn trong RAM (tốt).
+- shared read: Dữ liệu phải đọc từ ổ đĩa (chậm).
+- written: Phải ghi xuống đĩa (thường là do bộ nhớ tạm không đủ).
+</pre>
+
+Kỹ thuật The Drift
+
+Ví dụ:
+<pre>
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM orders
+WHERE tenant_id = 42 AND created_at >= now() - interval '7 days';
+</pre>
+
+Giả sử kết quả trả về như sau:
+- Planner ước tính (rows): 10 dòng.
+- Thực tế chạy (actual rows): 500,000 dòng.
+
+Hệ quả:
+- Vì nghĩ chỉ có 10 dòng, Planner có thể đã chọn Index Scan (phù hợp với ít dữ liệu).
+- Nhưng với 500,000 dòng, một cú Seq Scan (quét tuần tự) hoặc một loại Index khác sẽ nhanh hơn nhiều.
+- Việc chọn sai thuật toán này khiến truy vấn bị "treo" hoặc chạy cực chậm.
+
