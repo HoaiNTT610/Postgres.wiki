@@ -304,6 +304,57 @@ Khi PostgreSQL cần truy cập bảng hoặc chỉ mục trong Tablespace đó,
 
 ## **Optimizing Postgres table layout**
 
+Trong PostgreSQL, việc tối ưu table layout dựa trên type alignment và padding bytes giúp
+- giảm kích thước mỗi row → tăng số row trên mỗi page (8KB) → giảm I/O → query nhanh hơn
+
+Nguyên tắc tối ưu layout
+- Nguyên tắc vàng: Sắp xếp column theo alignment giảm dần
+- Đặt cột 8-byte trước → 4-byte → 2-byte → 1-byte → variable-length
+
+Ví dụ tối ưu thực tế
+<pre>
+❌ Layout không tối ưu
+CREATE TABLE user_bad (
+    is_active boolean,
+    created_at timestamp,
+    score integer,
+    user_id bigint
+);
+Thứ tự này gây nhiều padding.
+</pre>
+
+<pre>
+✅ Layout tối ưu
+CREATE TABLE user_good (
+    user_id bigint,
+    created_at timestamp,
+    score integer,
+    is_active boolean
+);
+
+Giải thích:
+- 8-byte: bigint, timestamp
+- 4-byte: integer
+- 1-byte: boolean
+→ Giảm padding.
+</pre>
+
+<pre>
+Tại sao tối ưu này quan trọng?
+Postgres page size = 8KB
+Giả sử:
+Layout       | Row size  | Rows per page
+--           | --        | --
+Không tối ưu | 120 bytes | ~68 rows
+Tối ưu       | 104 bytes | ~78 rows
+
++15% rows/page
+→ Ít page hơn
+→ Cache hit tốt hơn
+→ Query nhanh hơn
+Với bảng hàng trăm triệu rows → khác biệt rất lớn
+</pre>
+
 ## **HOT (Heap Only Tuple) Updates**
 
 
