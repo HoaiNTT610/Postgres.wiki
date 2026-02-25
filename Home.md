@@ -138,7 +138,7 @@ The usual tuple structure
 + giá trị t_ctid theo format(vị trí block chứa tupe, vị trí tupe trong block)
 </pre>
 
-**Type alignment and padding bytes: how to not waste space in PostgreSQL tables**
+**Type alignment and padding bytes**
 
 Giải thích về offset
 <pre>
