@@ -230,6 +230,44 @@ typalign: d
 
 <img width="815" height="157" alt="image" src="https://github.com/user-attachments/assets/c2da6274-ce7a-450e-b61c-f8deba9f02fa" />
 
+Script kiểm tra lãng phí Padding (Column Tetris)
+<pre>
+SELECT
+    schemaname,
+    relname AS table_name,
+    pg_size_pretty(pg_relation_size(relid)) AS actual_size,
+    pg_size_pretty(is_after_filling_factor) AS expected_size_if_optimized,
+    ROUND(100 * (pg_relation_size(relid) - is_after_filling_factor) / 
+          NULLIF(pg_relation_size(relid), 0), 2) AS waste_percentage
+FROM (
+    SELECT
+        schemaname,
+        relname,
+        relid,
+        -- Công tính toán ước tính dựa trên cấu trúc cột
+        ( (avg_width_sum + 7) / 8 ) * 8 AS is_after_filling_factor
+    FROM (
+        SELECT
+            s.schemaname,
+            s.relname,
+            s.relid,
+            SUM(CASE 
+                WHEN t.typname = 'int8' OR t.typname = 'timestamp' THEN 8
+                WHEN t.typname = 'int4' OR t.typname = 'date' THEN 4
+                WHEN t.typname = 'int2' THEN 2
+                WHEN t.typname = 'bool' THEN 1
+                ELSE 8 -- Giả định các kiểu khác là 8 cho an toàn
+            END) AS avg_width_sum
+        FROM pg_stats s
+        JOIN pg_attribute a ON s.relname = a.attrelid::regclass::text
+        JOIN pg_type t ON a.atttypid = t.oid
+        WHERE s.schemaname NOT IN ('pg_catalog', 'information_schema')
+          AND a.attnum > 0 -- Bỏ qua hệ thống cột
+        GROUP BY s.schemaname, s.relname, s.relid
+    ) sub
+) final
+ORDER BY waste_percentage DESC;
+</pre>
 
 # **Table space**
 
