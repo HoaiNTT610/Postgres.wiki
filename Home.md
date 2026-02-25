@@ -138,22 +138,31 @@ Dùng để Phân biệt nhiều câu lệnh trong cùng 1 transaction
 
 **Type alignment and padding bytes: how to not waste space in PostgreSQL tables**
 
-type alignment và padding bytes là hai yếu tố quan trọng ảnh hưởng trực tiếp đến kích thước thực tế của mỗi row trên disk và trong shared buffers
+Tuple Structure
+
+
+Giải thích về offset
+<pre>
+offset 0 = byte đầu tiên của row
+offset 1 = byte thứ hai
+offset 8 = byte thứ chín
+offset 24 = byte thứ 25
+👉 Offset chỉ là khoảng cách (tính bằng byte) kể từ đầu tuple.
+</pre>
+
+type alignment và padding bytes
+- hai yếu tố quan trọng ảnh hưởng trực tiếp đến kích thước thực tế của mỗi row trên disk và trong shared buffers
 <pre>
 Mỗi kiểu dữ liệu có yêu cầu alignment riêng, được định nghĩa trong catalog pg_type.typalign
-
 typalign: c
 - Ý nghĩa: 1-byte aligned
 - Ví dụ: char, bool
-
 typalign: s
 - Ý nghĩa: 2-byte aligned
 - Ví dụ: smallint
-
 typalign: i
 - Ý nghĩa: 4-byte aligned
 - Ví dụ: integer, real
-
 typalign: d
 - Ý nghĩa: 8-byte aligned
 - Ví dụ: bigint, double precision, timestamp
