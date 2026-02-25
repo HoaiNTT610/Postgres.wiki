@@ -127,19 +127,18 @@ The usual tuple structure
 
 <img width="671" height="121" alt="image" src="https://github.com/user-attachments/assets/2e5b4591-477c-4658-ae02-138eb32753c7" />
 
-- t_xmin: ID của transaction đã chèn tuple này vào bảng
-- t_xmax: ID của giao dịch đã xóa hoặc cập nhật tuple này
+<pre>
+- t_xmin:
++ ID của transaction đã chèn tuple này vào bảng
+- t_xmax:
++ ID của giao dịch đã xóa hoặc cập nhật tuple này
 - t_cid
-- t_ctid: giá trị t_ctid theo format (vị trí block chứa tupe, vị trí tupe trong block)
-
-**Giải thích thêm về t_cid**
-
-Dùng để Phân biệt nhiều câu lệnh trong cùng 1 transaction
++ Phân biệt nhiều câu lệnh trong cùng 1 transaction
+- t_ctid:
++ giá trị t_ctid theo format(vị trí block chứa tupe, vị trí tupe trong block)
+</pre>
 
 **Type alignment and padding bytes: how to not waste space in PostgreSQL tables**
-
-Tuple Structure
-
 
 Giải thích về offset
 <pre>
@@ -167,6 +166,8 @@ typalign: d
 - Ý nghĩa: 8-byte aligned
 - Ví dụ: bigint, double precision, timestamp
 </pre>
+
+<img width="815" height="157" alt="image" src="https://github.com/user-attachments/assets/c2da6274-ce7a-450e-b61c-f8deba9f02fa" />
 
 
 # **Table space**
