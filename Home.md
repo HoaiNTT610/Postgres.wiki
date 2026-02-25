@@ -171,5 +171,9 @@ Khi PostgreSQL cần truy cập bảng hoặc chỉ mục trong Tablespace đó,
 
 <img width="1006" height="555" alt="image" src="https://github.com/user-attachments/assets/e7b57a8f-0fa3-453c-979b-dfa66941cc41" />
 
+## **Optimizing Postgres table layout**
+
+## **HOT (Heap Only Tuple) Updates**
+
 
 
