@@ -177,7 +177,9 @@ Address     Nội dung
 0x1007      int8 byte 5
 0x1008      int8 byte 6
 0x1009      int8 byte 7
-Bởi vì CPU đọc theo block 8 byte một lần.
+Bởi vì:
+- CPU không đọc dữ liệu từ RAM theo từng byte lẻ tẻ
+- mà đọc theo từng khối (word), thường là 8 byte trên hệ điều hành 64-bit.
 Nhưng int8 đang nằm như sau:
 - Block 1: 0x1000–0x1007
 - Block 2: 0x1008–0x100F
