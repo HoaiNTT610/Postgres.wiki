@@ -150,7 +150,66 @@ offset 24 = byte thứ 25
 </pre>
 
 type alignment và padding bytes
-- hai yếu tố quan trọng ảnh hưởng trực tiếp đến kích thước thực tế của mỗi row trên disk và trong shared buffers
+<pre>
+Alignment = đảm bảo dữ liệu bắt đầu tại địa chỉ(offset) phù hợp với kiến trúc CPU.
+Địa chỉ (offset) phải chia hết cho kích thước alignment của type đó.
+Ví dụ:
+- type int2, có kích thước alignment là 2 bytes
++ Địa chỉ (offset) là address % 2 == 0 => offset: 0 hoặc 2 hoặc 4 hoặc 6 hoặc 8......
+- type int4, có kích thước alignment là 4 bytes
++ Địa chỉ (offset) là address % 4 == 0 => offset: 0 hoặc 4 hoặc 8 hoặc 12 hoặc 16......
+- type int8, có kích thước alignment là 8 bytes
++ Địa chỉ (offset) là address % 8 == 0 => offset: 0 hoặc 8 hoặc 16 hoặc 24 hoặc 32......
+</pre>
+
+Ví dụ để hiểu về Alignment
+<pre>
+TH1: Không có Alignment
+Address     Nội dung
+--------------------------------
+0x1000      int2 byte 0
+0x1001      int2 byte 1
+0x1002      int8 byte 0
+0x1003      int8 byte 1
+0x1004      int8 byte 2
+0x1005      int8 byte 3
+0x1006      int8 byte 4
+0x1007      int8 byte 5
+0x1008      int8 byte 6
+0x1009      int8 byte 7
+Bởi vì CPU đọc theo block 8 byte một lần.
+Nhưng int8 đang nằm như sau:
+- Block 1: 0x1000–0x1007
+- Block 2: 0x1008–0x100F
+Nên CPU phải:
+- Read block 1
+- Read block 2
+- Ghép lại
+</pre>
+
+<pre>
+TH2: Có Alignment
+Postgres sẽ thêm padding.
+0x1000      int2 byte 0
+0x1001      int2 byte 1
+0x1002      padding
+0x1003      padding
+0x1004      padding
+0x1005      padding
+0x1006      padding
+0x1007      padding
+0x1008      int8 byte 0
+0x1009      int8 byte 1
+0x100A      int8 byte 2
+0x100B      int8 byte 3
+0x100C      int8 byte 4
+0x100D      int8 byte 5
+0x100E      int8 byte 6
+0x100F      int8 byte 7
+int8 nằm gọn trong một block
+CPU chỉ cần đọc một block 0x1008-0x100F
+</pre>
+
 <pre>
 Mỗi kiểu dữ liệu có yêu cầu alignment riêng, được định nghĩa trong catalog pg_type.typalign
 typalign: c
