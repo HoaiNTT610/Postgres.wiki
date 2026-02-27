@@ -125,27 +125,7 @@ Tuple được phân làm 2 loại
 
 The usual tuple structure
 
-[ Offset: 0 ]  +--------------------------+
-               | t_xmin (4)               |
-[ Offset: 4 ]  +--------------------------+
-               | t_xmax (4)               |
-[ Offset: 8 ]  +--------------------------+
-               | t_cid (4)                |
-[ Offset: 12 ] +--------------------------+
-               | t_ctid (6)               |
-[ Offset: 18 ] +--------------------------+
-               | t_infomask2 (2)          |
-[ Offset: 20 ] +--------------------------+
-               | t_infomask (2)           |
-[ Offset: 22 ] +--------------------------+
-               | t_hoff (1)               |
-[ Offset: 23 ] +--------------------------+
-               | Padding (1)              |  <-- Thường đệm cho đủ 24 bytes
-[ Offset: 24 ] +--------------------------+
-               | NULL bitmap (nếu có)     |
-               +--------------------------+
-[ t_hoff ]     | Dữ liệu người dùng (Data) |
-               +--------------------------+
+<img width="694" height="470" alt="image" src="https://github.com/user-attachments/assets/e18baaaf-3661-463c-9750-2babef842723" />
 
 <pre>
 - t_xmin:
@@ -181,6 +161,8 @@ Ví dụ:
 - type int8, có kích thước alignment là 8 bytes
 + Địa chỉ (offset) là address % 8 == 0 => offset: 0 hoặc 8 hoặc 16 hoặc 24 hoặc 32......
 </pre>
+
+<img width="695" height="359" alt="image" src="https://github.com/user-attachments/assets/0d543a72-626b-4b3d-93ec-e65c540a1120" />
 
 Ví dụ để hiểu về Alignment
 <pre>
