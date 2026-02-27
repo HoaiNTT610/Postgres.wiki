@@ -125,7 +125,27 @@ Tuple được phân làm 2 loại
 
 The usual tuple structure
 
-<img width="671" height="121" alt="image" src="https://github.com/user-attachments/assets/2e5b4591-477c-4658-ae02-138eb32753c7" />
+[ Offset: 0 ]  +--------------------------+
+               | t_xmin (4)               |
+[ Offset: 4 ]  +--------------------------+
+               | t_xmax (4)               |
+[ Offset: 8 ]  +--------------------------+
+               | t_cid (4)                |
+[ Offset: 12 ] +--------------------------+
+               | t_ctid (6)               |
+[ Offset: 18 ] +--------------------------+
+               | t_infomask2 (2)          |
+[ Offset: 20 ] +--------------------------+
+               | t_infomask (2)           |
+[ Offset: 22 ] +--------------------------+
+               | t_hoff (1)               |
+[ Offset: 23 ] +--------------------------+
+               | Padding (1)              |  <-- Thường đệm cho đủ 24 bytes
+[ Offset: 24 ] +--------------------------+
+               | NULL bitmap (nếu có)     |
+               +--------------------------+
+[ t_hoff ]     | Dữ liệu người dùng (Data) |
+               +--------------------------+
 
 <pre>
 - t_xmin:
