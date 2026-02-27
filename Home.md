@@ -359,5 +359,23 @@ Với bảng hàng trăm triệu rows → khác biệt rất lớn
 
 ## **HOT (Heap Only Tuple) Updates**
 
+HOT (Heap Only Tuple) cho phép Postgres cập nhật hàng mà không cần phải cập nhật Index, với hai điều kiện kiên quyết:
+- Cột được cập nhật không nằm trong bất kỳ Index nào.
+- Trang dữ liệu (Data Page) hiện tại còn đủ chỗ trống để chứa phiên bản hàng mới.
 
+Cách thức hoạt động:
+- Thay vì bắt Index trỏ trực tiếp đến Tuple mới, Postgres tạo một "cầu nối" bên trong Page:
+- Index vẫn trỏ đến địa chỉ cũ (Root Tuple).
+- Tại vị trí cũ, Postgres đặt một con trỏ trung gian dẫn đến Tuple mới nằm cùng trong Page đó.
+- Khi truy vấn, Postgres đi từ Index -> Vị trí cũ -> Theo con trỏ HOT -> Lấy dữ liệu mới.
+
+**Thiết lập Fillfactor**
+
+fillfactor là thông số quy định Postgres sẽ để lại bao nhiêu trống trong mỗi Page khi INSERT.
+
+Mặc định là 100 (đầy ắp).
+- Với mức này, HOT gần như không thể xảy ra vì không có chỗ trống cho Tuple mới trong cùng Page.
+
+Lời khuyên:
+- Đối với các bảng có tần suất UPDATE cao, hãy hạ fillfactor xuống khoảng 80-90.
 
