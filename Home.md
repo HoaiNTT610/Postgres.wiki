@@ -51,12 +51,8 @@ PostgreSQL tạo:
 
 <img width="718" height="407" alt="image" src="https://github.com/user-attachments/assets/88511c7f-9847-4da0-94c8-c653fa6dbed1" />
 
-pd_lower: đi từ dưới lên
-
-pd_upper: đi từ trên xuống
-
 Ví dụ: 
-- page size = 8192 bytes (chuẩn PostgreSQL)
+- page size = 8192 bytes
 - Page header: 24 bytes
 - Mỗi ItemId (line pointer): 4 bytes
 
