@@ -7,7 +7,7 @@ https://www.interdb.jp/pg/pgsql03/01.html
 
 In PostgreSQL, there are three kinds of costs: 
 
-## **start-up:**
+## **start-up Cost:**
 <pre>
 Start-up Cost là một thành phần quan trọng trong bộ đếm chi phí của Query Planner
 Start-up là cost trước khi bản ghi đầu tiên được trả về, gồm
@@ -40,7 +40,7 @@ Optimizer sử dụng một tham số gọi là cursor_tuple_fraction (mặc đ�
 <img width="712" height="65" alt="image" src="https://github.com/user-attachments/assets/4cd07c7f-1369-4e34-9e29-9e5026481ca0" />
 
 
-## **run:**
+## **run Cost:**
 
 toàn bộ chi phí mà CPU và I/O để xử lý và trả về tất cả các dòng dữ liệu (tuples)
 <pre>
@@ -68,7 +68,7 @@ Optimizer tính toán Run Cost dựa trên các tham số cấu hình (Cost Fact
 + Chi phí CPU để xử lý một mục nhập trong Index.
 </pre>
 
-## **total**
+## **total Cost**
 
 is the sum of the start-up and run costs
 
