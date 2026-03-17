@@ -97,40 +97,63 @@ Nếu không sử dụng SSL/TLS cho kết nối PostgreSQL, dữ liệu truyề
 Sử dụng extension pgaudit để ghi lại chính xác ai đã xem hoặc sửa cái gì
 
 # Connection Pooler
-
-Cơ chế hoạt động của Connection Pooler
 <pre>
-Thay vì mỗi khi cần truy vấn, ứng dụng lại tạo một kết nối mới tới Database, Pooler đóng vai trò trung gian:
-- Phía Client (App):
-+ Ứng dụng kết nối tới Pooler
-+ Pooler duy trì một lượng lớn kết nối "ảo" với App.
-- Phía Server (DB):
-+ Pooler thiết lập sẵn một số lượng kết nối cố định và ổn định tới PostgreSQL.
-- Cơ chế mượn - trả:
-+ Khi App gửi request, Pooler sẽ lấy một kết nối đang rảnh trong pool để xử lý
-+ sau khi xong sẽ thu hồi lại kết nối đó thay vì ngắt kết nối.
-
-Hầu hết các tool trung gian (đặc biệt là PgBouncer) hoạt động dựa trên 3 chế độ:
-<pre>
-Session Pooling (Cấp độ phiên):
-- Pooler cho App mượn kết nối cho đến khi App ngắt kết nối hoàn toàn.
-- Cách này ít hiệu quả nhất đối với số lượng user lớn.
-Transaction Pooling (Cấp độ giao dịch):
-- Pooler cho mượn kết nối chỉ trong thời gian thực hiện một BEGIN...COMMIT.
-- Xong giao dịch, kết nối được trả lại pool ngay lập tức.
-- Đây là chế độ phổ biến nhất.
-Statement Pooling (Cấp độ câu lệnh):
-- Trả kết nối ngay sau khi một câu lệnh SQL duy nhất kết thúc.
-- Không hỗ trợ giao dịch nhiều bước.
+Trong thực tế, PostgreSQL thường không để ứng dụng mở kết nối trực tiếp quá nhiều tới database vì sẽ tốn tài nguyên.
+Thay vào đó người ta dùng connection pooler / middleware để quản lý kết nối.
+Cách này giúp giảm số connection thật tới DB và tăng hiệu năng.
 </pre>
 
-Lợi ích then chốt
+3 mode pooling chính:
 <pre>
-Giảm RAM tiêu thụ:
-- Mỗi connection trực tiếp vào Postgres tốn khoảng 2-10MB RAM.
-- Pooler giúp duy trì hàng nghìn kết nối từ App nhưng chỉ cần vài chục kết nối thực tới DB.
-Tránh "Connection Spikes": 
-- Ngăn chặn tình trạng ứng dụng tăng đột biến kết nối làm sập Database.
-Tăng tốc độ phản hồi:
-- Loại bỏ thời gian chờ thiết lập TCP handshake và xác thực mỗi khi có request.
+session
+- giữ connection suốt session
+transaction
+- trả connection sau mỗi transaction (phổ biến nhất)
+statement
+- sau mỗi query
+</pre>
+
+Tại sao cần connection pool?
+<pre>
+PostgreSQL mỗi connection = 1 process.
+Nếu: 1000 connection thì có thể:
+- tốn RAM
++ Mỗi process trong PostgreSQL cần Memory riêng
++ 1000 connections => Memory tăng 1000 lần
+- context switching nhiều
++ CPU chỉ chạy được 1 process tại 1 thời điểm / core
++ Tạo connection tới PostgreSQL:
+    ++ TCP handshake
+    ++ auth
+    ++ allocate memory
+    ++ fork process
+    ++ 👉 khá tốn
++ Nếu có nhiều process: OS phải liên tục: 
+    ++ pause process A
+    ++ lưu state
+    ++ load process B
+    ++ chạy tiếp
++ 1000 connections thì CPU phải:
+    ++ switch liên tục giữa 1000 process
+    ++ mỗi lần switch tốn thời gian
+- giảm performance
+</pre>
+
+Flow hoạt động khi có connection pool
+<pre>
+Bước 1: App gửi request
+- User → App → PgBouncer
+- App KHÔNG connect trực tiếp DB nữa, mà connect tới PgBouncer.
+Bước 2: PgBouncer xử lý
+PgBouncer có:
+- 1000 client connections (từ app)
+- nhưng chỉ 50 DB connections
+Bước 3: Khi có query
+Ví dụ: SELECT * FROM users;
+PgBouncer sẽ:
+- Lấy 1 connection rảnh trong pool
+- Gửi query xuống PostgreSQL
+- Nhận kết quả
+- Trả kết quả về app
+- Trả connection về pool (để reuse)
 </pre>
