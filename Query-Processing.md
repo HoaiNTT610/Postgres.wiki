@@ -7,7 +7,7 @@ https://www.interdb.jp/pg/pgsql03/01.html
 
 In PostgreSQL, there are three kinds of costs: 
 
-**start-up:**
+## **start-up:**
 <pre>
 Start-up Cost là một thành phần quan trọng trong bộ đếm chi phí của Query Planner
 Start-up là cost trước khi bản ghi đầu tiên được trả về, gồm
@@ -22,9 +22,55 @@ Start-up là cost trước khi bản ghi đầu tiên được trả về, gồm
     ++ Aggregation
 </pre>
 
-**run:** is the cost of fetching all tuples. 
+Trình tối ưu hóa (Optimizer) dựa vào Start-up cost để đưa ra quyết định:
+<pre>
+Nếu LIMIT 1:
+- Postgres sẽ ưu tiên các kế hoạch có Start-up cost thấp.
+- Điển hình là Index Scan
++ Index Scan có thể truy cập trực tiếp vào cây chỉ mục và lấy ra dòng đầu tiên gần như ngay lập tức
++ Ngược lại, một phép Sort có Start-up cost rất cao vì:
+    ++ phải đọc và sắp xếp xong toàn bộ dữ liệu rồi mới đưa ra được dòng đầu tiên
 
-**total:** is the sum of the start-up and run costs
+Nếu lấy toàn bộ triệu dòng dữ liệu:
+- Postgres sẽ ưu tiên Total cost thấp, ngay cả khi Start-up cost có cao hơn một chút
+</pre>
+
+Optimizer sử dụng một tham số gọi là cursor_tuple_fraction (mặc định là 0.1) để ước tính chi phí khi không lấy hết dữ liệu
+
+<img width="712" height="65" alt="image" src="https://github.com/user-attachments/assets/4cd07c7f-1369-4e34-9e29-9e5026481ca0" />
+
+
+## **run:**
+
+toàn bộ chi phí mà CPU và I/O để xử lý và trả về tất cả các dòng dữ liệu (tuples)
+<pre>
+Chi phí này không xảy ra một lần mà nó tỉ lệ thuận với số lượng bản ghi (N).
+Càng nhiều bản ghi cần xử lý, Run Cost càng lớn.
+Nó bao gồm các hoạt động lặp đi lặp lại:
+- I/O Cost:
++ Đọc các block dữ liệu tiếp theo từ đĩa hoặc bộ nhớ đệm (Buffer Cache).
+- CPU Cost: * Kiểm tra điều kiện lọc (WHERE clause) cho từng bản ghi.
++ Tính toán các hàm hoặc biểu thức trong phần SELECT.
++ Chuyển đổi dữ liệu từ định dạng lưu trữ sang định dạng trả về cho người dùng.
+</pre>
+
+Các yếu tố ảnh hưởng đến Run Cost
+<pre>
+Optimizer tính toán Run Cost dựa trên các tham số cấu hình (Cost Factors):
+- seq_page_cost / random_page_cost:
++ Chi phí đọc một trang dữ liệu từ đĩa.
++ Quét tuần tự (Sequential) thường rẻ hơn quét ngẫu nhiên (Random) trên ổ cứng HDD.
+- cpu_tuple_cost:
++ Chi phí CPU để xử lý một bản ghi (trích xuất dữ liệu từ trang).
+- cpu_operator_cost:
++ Chi phí để kiểm tra một điều kiện (ví dụ: WHERE age > 25).
+- cpu_index_tuple_cost:
++ Chi phí CPU để xử lý một mục nhập trong Index.
+</pre>
+
+## **total**
+
+is the sum of the start-up and run costs
 
 Ex: the start-up cost: 0.00 and total cost: 145.00
 
