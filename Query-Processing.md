@@ -112,9 +112,9 @@ cpu_operator_cost
 <img width="696" height="234" alt="image" src="https://github.com/user-attachments/assets/8ce81e9b-d8be-4aca-9a4a-34211ac07f4c" />
 
 
-## **Cost Estimation- Index Scan**
+# **Cost Estimation- Index Scan**
 
-### **Start-Up Cost**
+## **Start-Up Cost**
 
 Hầu hết các index trong Postgres là cấu trúc cây B-Tree.
 
@@ -144,7 +144,7 @@ Tại mỗi nút của cây, CPU phải thực hiện các phép so sánh để 
 - Hindex  is the height of the index tree
 - Nindex,page  and  Nindex,tuple   :   SELECT relpages, reltuples FROM pg_class WHERE relname = 'tbl_data_idx';
 
-### **Run Cost**
+## **Run Cost**
 
 The run cost: is the sum of the CPU costs and the I/O (input/output) costs of both the table and the index:
 
@@ -162,7 +162,7 @@ Selectivity is the proportion of the search range of the index that satisfies th
 - (Selectivity × Ntuple) means the number of the table tuples to be read;
 - ( Selectivity × Nindex,page) means the number of the index pages to be read.
 
-## **Sort**
+# **Cost Estimation- Sort**
 
 In the sorting operation, 
 - if all tuples to be sorted can be stored in work_mem, the quicksort algorithm is used. 
@@ -185,7 +185,7 @@ The run cost is the cost of reading sorted tuples in the memory.
 
 <img width="324" height="38" alt="image" src="https://github.com/user-attachments/assets/5924a15a-6a64-41dd-b1a8-b595f9799717" />
 
-## **Cardinality Estimation**
+# **Cardinality Estimation**
 
 While PostgreSQL internally uses Selectivity, the database field generally focuses on Cardinality. 
 
