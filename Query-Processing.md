@@ -3,7 +3,7 @@ https://www.interdb.jp/pg/pgsql03/01.html
 <img width="356" height="447" alt="image" src="https://github.com/user-attachments/assets/18b558c0-464a-4fa7-b3e5-456892bb4ff3" />
 
 
-# **Cost Estimation in Single-Table Query**
+# **Cost Estimation- Query**
 
 In PostgreSQL, there are three kinds of costs: 
 
@@ -78,7 +78,7 @@ Ex: the start-up cost: 0.00 and total cost: 145.00
 
 
 
-## **Sequential Scan**
+# **Cost Estimation- Sequential Scan**
 
 **the start-up cost is 0**
 
@@ -112,7 +112,7 @@ cpu_operator_cost
 <img width="696" height="234" alt="image" src="https://github.com/user-attachments/assets/8ce81e9b-d8be-4aca-9a4a-34211ac07f4c" />
 
 
-## **Index Scan**
+## **Cost Estimation- Index Scan**
 
 ### **Start-Up Cost**
 
