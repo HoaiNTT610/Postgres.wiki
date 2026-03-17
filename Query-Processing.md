@@ -7,10 +7,20 @@ https://www.interdb.jp/pg/pgsql03/01.html
 
 In PostgreSQL, there are three kinds of costs: 
 
-**start-up:** is the cost expended before the first tuple is fetched.
-- chi phí thực thi (Execution Cost) xảy ra bên trong giai đoạn Executor trước khi nó trả về bản ghi đầu tiên
-- Ví dụ Sort (Sắp xếp): Toàn bộ việc đọc và sắp xếp dữ liệu diễn ra trong Executor trước khi tuple đầu tiên được trả về. 
-- Ví dụ Hash Aggregate / Group Aggregate: Việc xử lý tất cả dữ liệu để tính toán hàm tổng hợp diễn ra trong Executor trước khi tuple kết quả đầu tiên được trả về.
+**start-up:**
+<pre>
+Start-up Cost là một thành phần quan trọng trong bộ đếm chi phí của Query Planner
+Start-up là cost trước khi bản ghi đầu tiên được trả về, gồm
+- Quá trình chuẩn bị tài nguyên (Resource Allocation)
++ Cấp phát bộ nhớ
++ Khởi tạo cấu trúc dữ liệu
+- Các thao tác "Chặn" (Blocking Operations)
++ Đây là nguyên nhân lớn nhất gây ra Start-up cost cao.
++ Một số thuật toán yêu cầu phải đọc toàn bộ dữ liệu đầu vào trước khi tính ra bản ghi đầu tiên:
+    ++ Sort
+    ++ Hash Building
+    ++ Aggregation
+</pre>
 
 **run:** is the cost of fetching all tuples. 
 
