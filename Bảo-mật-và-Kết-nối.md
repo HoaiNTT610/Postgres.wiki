@@ -95,3 +95,42 @@ Nếu không sử dụng SSL/TLS cho kết nối PostgreSQL, dữ liệu truyề
 # **Audit Logging**
 
 Sử dụng extension pgaudit để ghi lại chính xác ai đã xem hoặc sửa cái gì
+
+# Connection Pooler
+
+Cơ chế hoạt động của Connection Pooler
+<pre>
+Thay vì mỗi khi cần truy vấn, ứng dụng lại tạo một kết nối mới tới Database, Pooler đóng vai trò trung gian:
+- Phía Client (App):
++ Ứng dụng kết nối tới Pooler
++ Pooler duy trì một lượng lớn kết nối "ảo" với App.
+- Phía Server (DB):
++ Pooler thiết lập sẵn một số lượng kết nối cố định và ổn định tới PostgreSQL.
+- Cơ chế mượn - trả:
++ Khi App gửi request, Pooler sẽ lấy một kết nối đang rảnh trong pool để xử lý
++ sau khi xong sẽ thu hồi lại kết nối đó thay vì ngắt kết nối.
+
+Hầu hết các tool trung gian (đặc biệt là PgBouncer) hoạt động dựa trên 3 chế độ:
+<pre>
+Session Pooling (Cấp độ phiên):
+- Pooler cho App mượn kết nối cho đến khi App ngắt kết nối hoàn toàn.
+- Cách này ít hiệu quả nhất đối với số lượng user lớn.
+Transaction Pooling (Cấp độ giao dịch):
+- Pooler cho mượn kết nối chỉ trong thời gian thực hiện một BEGIN...COMMIT.
+- Xong giao dịch, kết nối được trả lại pool ngay lập tức.
+- Đây là chế độ phổ biến nhất.
+Statement Pooling (Cấp độ câu lệnh):
+- Trả kết nối ngay sau khi một câu lệnh SQL duy nhất kết thúc.
+- Không hỗ trợ giao dịch nhiều bước.
+</pre>
+
+Lợi ích then chốt
+<pre>
+Giảm RAM tiêu thụ:
+- Mỗi connection trực tiếp vào Postgres tốn khoảng 2-10MB RAM.
+- Pooler giúp duy trì hàng nghìn kết nối từ App nhưng chỉ cần vài chục kết nối thực tới DB.
+Tránh "Connection Spikes": 
+- Ngăn chặn tình trạng ứng dụng tăng đột biến kết nối làm sập Database.
+Tăng tốc độ phản hồi:
+- Loại bỏ thời gian chờ thiết lập TCP handshake và xác thực mỗi khi có request.
+</pre>
