@@ -164,6 +164,9 @@ Selectivity is the proportion of the search range of the index that satisfies th
 
 # **Cost Estimation- Sort**
 
+Trong PostgreSQL, thao tác Sort là một ví dụ điển hình về một "Blocking Operation".
+- nó yêu cầu phải xử lý toàn bộ dữ liệu đầu vào trước khi có thể trả ra kết quả đầu tiên
+
 In the sorting operation, 
 - if all tuples to be sorted can be stored in work_mem, the quicksort algorithm is used. 
 - Otherwise, a temporary file is created and the file merge sort algorithm is used.
