@@ -188,6 +188,10 @@ The run cost is the cost of reading sorted tuples in the memory.
 
 <img width="324" height="38" alt="image" src="https://github.com/user-attachments/assets/5924a15a-6a64-41dd-b1a8-b595f9799717" />
 
+## Quicksort
+
+## Thuật toán Top-N Heapsort
+
 # **Cardinality Estimation**
 
 While PostgreSQL internally uses Selectivity, the database field generally focuses on Cardinality. 
