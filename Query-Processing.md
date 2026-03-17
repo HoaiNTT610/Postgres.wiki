@@ -114,7 +114,7 @@ cpu_operator_cost
 
 ## **Index Scan**
 
-**Start-Up Cost**
+### **Start-Up Cost**
 
 Hầu hết các index trong Postgres là cấu trúc cây B-Tree.
 
@@ -144,7 +144,7 @@ Tại mỗi nút của cây, CPU phải thực hiện các phép so sánh để 
 - Hindex  is the height of the index tree
 - Nindex,page  and  Nindex,tuple   :   SELECT relpages, reltuples FROM pg_class WHERE relname = 'tbl_data_idx';
 
-**Run Cost**
+### **Run Cost**
 
 The run cost: is the sum of the CPU costs and the I/O (input/output) costs of both the table and the index:
 
