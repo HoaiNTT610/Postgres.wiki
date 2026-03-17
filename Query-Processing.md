@@ -116,9 +116,28 @@ cpu_operator_cost
 
 **Start-Up Cost**
 
-The start-up cost: is the cost of reading the index pages to access the first tuple in the target table. 
+Hầu hết các index trong Postgres là cấu trúc cây B-Tree.
 
-It is defined by the following equation:
+Truy quét cấu trúc cây (B-Tree Traversal)
+<pre>
+Để tìm một giá trị, Executor không đọc từ đầu đến cuối mà phải "nhảy" qua các tầng của cây:
+- Root Node: Đọc nút gốc để biết hướng đi.
+- Intermediate Nodes: Đi qua các nút trung gian.
+- Leaf Node: Tìm đến trang lá (leaf page) chứa con trỏ (pointer) trỏ đến dữ liệu thực tế trên bảng (Heap).
+</pre>
+
+Chi phí CPU để so sánh (Key Comparison)
+<pre>
+Chi phí này phụ thuộc vào độ sâu (height) của cây Index.
+- Cây càng sâu (bảng càng lớn), Start-up cost sẽ tăng nhẹ.
+</pre>
+
+Truy cập ngẫu nhiên (Random I/O)
+<pre>
+Tại mỗi nút của cây, CPU phải thực hiện các phép so sánh để quyết định rẽ sang nhánh nào.
+- Nếu WHERE id = 100, CPU sẽ so sánh số 100 với các giá trị định hướng trong Index.
+- Chi phí này được tính dựa trên tham số cpu_operator_cost.
+</pre>
 
 <img width="688" height="34" alt="image" src="https://github.com/user-attachments/assets/d4d3f1f8-9427-4e36-9ad6-9deca4df7620" />
 
