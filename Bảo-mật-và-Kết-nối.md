@@ -98,7 +98,7 @@ Sử dụng extension pgaudit để ghi lại chính xác ai đã xem hoặc s�
 
 # Connection Pooler
 <pre>
-Trong thực tế, PostgreSQL thường không để ứng dụng mở kết nối trực tiếp quá nhiều tới database vì sẽ tốn tài nguyên.
+Thực tế, PostgreSQL thường không để ứng dụng kết nối trực tiếp quá nhiều tới database vì sẽ tốn tài nguyên.
 Thay vào đó người ta dùng connection pooler / middleware để quản lý kết nối.
 Cách này giúp giảm số connection thật tới DB và tăng hiệu năng.
 </pre>
