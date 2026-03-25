@@ -40,11 +40,14 @@ WHERE relname = 'ten_bang_cua_ban';
 
 # **Heap Table**
 
-Inside a data file (heap table, index, free space map, and visibility map)
-- it is divided into many pages (or many blocks)
-- fixed length of a page: default 8192 bytes (8 KB)
-- The pages are numbered sequentially from 0, and these numbers are called block numbers. 
-- If the file is full, PostgreSQL adds a new empty page to the end of the file to increase the file size.
+Bên trong data file của Heap table, Index, Free Space Map và Visibility Map
+- được chia thành các phần nhỏ có kích thước cố định gọi là Page
+- Kích thước mặc định của một Page: 8 KB (8192 bytes)
+- Mỗi Page được đánh số thứ tự (bắt đầu từ 0) gọi là Block numbers
+- Nhờ Block numbers, PostgreSQL có thể tính toán chính xác vị trí (offset) của dữ liệu trên ổ cứng để đọc nhanh hơn
+
+Khi tất cả các Page hiện có trong data file đã đầy:
+- PostgreSQL sẽ thêm một Page trống mới vào ngay cuối tệp.
 
 <img width="815" height="359" alt="image" src="https://github.com/user-attachments/assets/7678cf0f-a81a-4353-9bfc-6a983ab153cc" />
 
