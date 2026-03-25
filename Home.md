@@ -285,6 +285,7 @@ ORDER BY waste_percentage DESC;
 # **Table space**
 
 **Tablespaces**
+vị trí lưu trữ vật lý của dữ liệu (table, index…) trên hệ thống file
 
 A tablespace is an additional data area outside the base directory
 
@@ -310,6 +311,14 @@ Về mặt kỹ thuật, Tablespace hoạt động bằng cách tạo một liê
 
 Khi PostgreSQL cần truy cập bảng hoặc chỉ mục trong Tablespace đó, nó theo liên kết tượng trưng này để tìm dữ liệu trên đĩa tương ứng.
 
+Phân tầng lưu trữ (Storage Tiering):
+- Đưa các bảng hoặc index được truy cập thường xuyên (Hot data) vào ổ cứng tốc độ cao như NVMe/SSD
+- và chuyển các bảng dữ liệu cũ, ít dùng (Cold data/Archive) sang ổ HDD rẻ tiền hơn
+
+Giảm nghẽn I/O:
+- Tách dữ liệu của các bảng thường xuyên JOIN với nhau sang các đĩa vật lý khác nhau => tận dụng băng thông I/O song song
+- Nếu mọi thứ nằm trên 1 disk → 1 đầu đọc → queue I/O → chậm
+- Case DBA hay dùng: Tách riêng index và table
 
 # **Database Performance**
 
