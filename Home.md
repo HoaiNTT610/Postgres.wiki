@@ -309,16 +309,11 @@ Sử dụng Tablespace để:
 
 Về mặt kỹ thuật, Tablespace hoạt động bằng cách tạo một liên kết tượng trưng (symbolic link) từ thư mục $PGDATA/pg_tblspc/<OID> trỏ đến thư mục vật lý bạn chỉ định (LOCATION).
 
-Khi PostgreSQL cần truy cập bảng hoặc chỉ mục trong Tablespace đó, nó theo liên kết tượng trưng này để tìm dữ liệu trên đĩa tương ứng.
-
-Phân tầng lưu trữ (Storage Tiering):
-- Đưa các bảng hoặc index được truy cập thường xuyên (Hot data) vào ổ cứng tốc độ cao như NVMe/SSD
-- và chuyển các bảng dữ liệu cũ, ít dùng (Cold data/Archive) sang ổ HDD rẻ tiền hơn
-
-Giảm nghẽn I/O:
-- Tách dữ liệu của các bảng thường xuyên JOIN với nhau sang các đĩa vật lý khác nhau => tận dụng băng thông I/O song song
-- Nếu mọi thứ nằm trên 1 disk → 1 đầu đọc → queue I/O → chậm
-- Case DBA hay dùng: Tách riêng index và table
+Here are the primary reasons to use tablespaces in PostgreSQL:
+- Distribute Disk Load: Move data across multiple disks to prevent I/O bottlenecks.
+- Improve Performance: Optimize access speed by placing heavy tables/indexes on faster disks (e.g., SSDs).
+- Separate Storage: Store archival or rarely accessed data on cheaper, slower drives.
+- Manage Storage Efficiently: Helps isolate and organize storage for large applications.
 
 # **Database Performance**
 
