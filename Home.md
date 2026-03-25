@@ -18,6 +18,8 @@ Find table oid:
 </pre>
 <img width="800" height="429" alt="image" src="https://github.com/user-attachments/assets/6d05e3d0-6d0d-47cc-b548-85f4229645a2" />
 
+cách PostgreSQL quản lý các table file trên ổ đĩa
+
 When the file size of tables and indexes exceeds 1GB, PostgreSQL creates a new file named like relfilenode.1 and uses it. 
 - If the new file is filled up, PostgreSQL will create another new file named like relfilenode.2 and so on.
 
@@ -26,6 +28,15 @@ When the file size of tables and indexes exceeds 1GB, PostgreSQL creates a new f
 each table has two associated files:
 - suffixed with ‘_fsm’: free space map
 - suffixed with ‘_vm’: visibility map
+
+<pre>
+SELECT 
+    pg_relation_filepath(oid) AS main_file,
+    pg_relation_filepath(oid) || '_fsm' AS fsm_file,
+    pg_relation_filepath(oid) || '_vm' AS vm_file
+FROM pg_class 
+WHERE relname = 'ten_bang_cua_ban';
+</pre>
 
 # **Heap Table**
 
