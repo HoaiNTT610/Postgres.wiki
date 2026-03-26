@@ -74,13 +74,26 @@ Lợi ích:
 Mã hóa đường truyền (SSL/TLS):
 - Ngăn chặn tấn công Man-in-the-middle bằng cách mã hóa dữ liệu chạy giữa client và server.
 
-Ví dụ: Thay vì host all all 0.0.0.0/0 md5, bạn sử dụng:
-
+Ví dụ:
+<pre>
+Thay vì host all all 0.0.0.0/0 md5, bạn sử dụng:
 hostssl all all 0.0.0.0/0 scram-sha-256
-
 (Sử dụng hostssl để chỉ cho phép kết nối qua SSL).
+</pre>
 
-Nếu không sử dụng SSL/TLS cho kết nối PostgreSQL, dữ liệu truyền tải giữa máy khách (client) và máy chủ (server) sẽ ở dạng văn bản thuần túy (plain text). Điều này dẫn đến những rủi ro bảo mật nghiêm trọng sau
+Nếu không sử dụng SSL/TLS cho kết nối PostgreSQL
+<pre>
+Dữ liệu truyền tải giữa máy khách (client) và máy chủ (server) sẽ ở dạng văn bản thuần túy (plain text)
+Điều này dẫn đến những rủi ro bảo mật nghiêm trọng sau
+- Nghe lén (Sniffing)
++ Kẻ tấn công có thể bắt gói tin mạng (packet sniffing)
++ Toàn bộ dữ liệu sẽ lộ: Username, Password...
+- Man-in-the-Middle (MITM)
++ Hacker đứng giữa client ↔ server
++ Có thể: Đọc dữ liệu, Thay đổi dữ liệu, Giả mạo server...
+- Lộ thông tin đăng nhập
+- Rò rỉ dữ liệu nhạy cảm
+</pre>
 
 **Cấu hình trên Máy chủ PostgreSQL**
 
