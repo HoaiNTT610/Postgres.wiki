@@ -214,6 +214,8 @@ idle_in_transaction_session_timeout = 60000
 
 # SQL Injection
 
+## Các phương pháp SQL Injection
+
 Giả sử bạn có một đoạn mã PHP/NodeJS thực hiện đăng nhập như sau:
 <pre>
 -- Câu lệnh gốc trong code
@@ -245,3 +247,31 @@ PostgreSQL tìm kiếm hàm/bảng theo search_path.
 Kẻ tấn công tạo một hàm trùng tên với hàm hệ thống (ví dụ upper()) nhưng chứa mã độc.
 Khi ứng dụng gọi SELECT upper(name) ..., hàm độc hại sẽ được thực thi thay vì hàm chuẩn.
 </pre>
+
+## Kỹ thuật phòng chống SQL Injection
+
+**Sử dụng Prepared Statements**
+<pre>
+Khi gửi query với các placeholder ($1, $2), PostgreSQL sẽ biên dịch khung truy vấn trước. 
+Dữ liệu chèn vào sau đó sẽ không bao giờ được Parser đọc như một câu lệnh.
+
+const query = 'SELECT * FROM users WHERE email = $1 AND status = $2';
+const values = ['user@example.com', 'active'];
+await client.query(query, values);
+</pre>
+
+**Sử dụng Hàm format() và Escaping (Cho SQL động)**
+<pre>
+Trong trường hợp bắt buộc phải xây dựng câu lệnh SQL động, không thể dùng Prepared Statements.
+=> hãy dùng hàm format() của PostgreSQL.
+%I (Identifier):
+- Dùng cho tên bảng, tên cột.
+- Nó sẽ tự động thêm dấu nháy kép " nếu cần.
+%L (Literal):
+- Dùng cho giá trị chuỗi.
+- Nó sẽ tự động thêm dấu nháy đơn ' và escape các ký tự nguy hiểm.
+-- Ví dụ trong một Function
+EXECUTE format('SELECT * FROM %I WHERE id = %L', table_name_variable, id_variable);
+</pre>
+
+<img width="784" height="422" alt="image" src="https://github.com/user-attachments/assets/74842e35-8e45-4973-883e-fe3e8cf2df04" />
