@@ -1,4 +1,6 @@
-# **Role Management:**
+# Bảo mật
+
+## Role Management
 
 - Quản lý người dùng, vai trò (Roles), 
 - và quyền hạn (Permissions - GRANT/REVOKE) theo mô hình Principle of Least Privilege.
@@ -47,7 +49,7 @@ Lợi ích: Bạn chỉ cần thay đổi quyền của một Vai trò Nhóm, v�
 
 <img width="650" height="354" alt="image" src="https://github.com/user-attachments/assets/62b17614-3c19-4be0-befd-7d05f74985b1" />
 
-## **Row-Level Security (RLS) Policy**
+## Row-Level Security (RLS) Policy
 
 Đây là cơ chế bảo mật cấp cao nhất, cho phép bạn kiểm soát việc truy cập ở cấp độ hàng (row) của bảng.
 
@@ -58,7 +60,7 @@ Lợi ích PoLP: Đảm bảo một người dùng chỉ nhìn thấy dữ liệ
 <img width="333" height="110" alt="image" src="https://github.com/user-attachments/assets/9535d3d3-2bff-419b-9b5f-511be2e23a3a" />
 
 
-# **Authentication Methods:** 
+## Authentication Methods
 
 Cấu hình các phương thức xác thực (pg_hba.conf):
 
@@ -77,7 +79,7 @@ SCRAM-SHA-256:
 <img width="643" height="294" alt="image" src="https://github.com/user-attachments/assets/679d18c5-5f25-4654-8c10-24e4190e69e4" />
 
 
-# **SSL/TLS:**
+## SSL/TLS
 
 Mã hóa đường truyền (SSL/TLS):
 - Ngăn chặn tấn công Man-in-the-middle bằng cách mã hóa dữ liệu chạy giữa client và server.
@@ -93,11 +95,13 @@ Nếu không sử dụng SSL/TLS cho kết nối PostgreSQL, dữ liệu truyề
 **Cấu hình trên Máy chủ PostgreSQL**
 
 
-# **Audit Logging**
+## Audit Logging
 
 Sử dụng extension pgaudit để ghi lại chính xác ai đã xem hoặc sửa cái gì
 
-# Connection Pooler
+# Kết nối
+
+## Connection Pooler
 <pre>
 Thực tế, PostgreSQL thường không để ứng dụng kết nối trực tiếp quá nhiều tới database vì sẽ tốn tài nguyên.
 Thay vào đó người ta dùng connection pooler / middleware để quản lý kết nối.
