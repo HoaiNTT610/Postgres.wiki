@@ -214,12 +214,34 @@ idle_in_transaction_session_timeout = 60000
 
 # SQL Injection
 
-## Kỹ thuật SQL Injection phổ biến
+Giả sử bạn có một đoạn mã PHP/NodeJS thực hiện đăng nhập như sau:
+<pre>
+-- Câu lệnh gốc trong code
+SELECT * FROM users WHERE username = '$user_input' AND password = '$password_input';
+</pre>
 
-Union-Based Injection
+Nếu kẻ tấn công nhập vào ô username giá trị: ' OR '1'='1' --, câu lệnh thực tế mà PostgreSQL nhận được sẽ là:
+<pre>
+SELECT * FROM users WHERE username = '' OR '1'='1' --' AND password = '...';
+</pre>
 
-Error-Based Injection
+Chèn Comment để cắt tỉa cây truy vấn:
+<pre>
+Ví dụ: SELECT * FROM users WHERE id = [INPUT] AND active = true.
+Nếu [INPUT] là 1; DROP TABLE logs; --, 
+Parser sẽ nhận diện 2 câu lệnh riêng biệt và loại bỏ điều kiện active = true.
+</pre>
 
-Out-of-Band (OOB) Injection
+Khai thác Type Casting
+<pre>
+SELECT CAST(VERSION() AS INT) 
+-> PostgreSQL sẽ báo lỗi không thể ép kiểu chuỗi "PostgreSQL 15.1..." sang INT
+-> từ đó tiết lộ phiên bản DB ngay trong thông báo lỗi trả về cho user.
+</pre>
 
-
+Tận dụng "Search Path" (Schema Poisoning)
+<pre>
+PostgreSQL tìm kiếm hàm/bảng theo search_path.
+Kẻ tấn công tạo một hàm trùng tên với hàm hệ thống (ví dụ upper()) nhưng chứa mã độc.
+Khi ứng dụng gọi SELECT upper(name) ..., hàm độc hại sẽ được thực thi thay vì hàm chuẩn.
+</pre>
