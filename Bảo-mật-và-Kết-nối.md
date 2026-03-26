@@ -211,3 +211,15 @@ Một số cấu hình quan trọng:
 statement_timeout = 30000
 idle_in_transaction_session_timeout = 60000
 </pre>
+
+# SQL Injection
+
+## Kỹ thuật SQL Injection phổ biến
+
+Union-Based Injection
+
+Error-Based Injection
+
+Out-of-Band (OOB) Injection
+
+
