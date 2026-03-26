@@ -1,1 +1,0 @@
-https://www.codegenes.net/blog/how-do-immutable-stable-and-volatile-keywords-effect-behaviour-of-function/
