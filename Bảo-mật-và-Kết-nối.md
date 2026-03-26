@@ -10,7 +10,8 @@ Cấu hình các phương thức xác thực (pg_hba.conf):
 Trust: Máy chủ tự động tin cậy người dùng mà không cần mật khẩu hay bất kỳ kiểm tra nào khác. 
 Peer:
 - Chỉ hoạt động trên các kết nối Socket Unix cục bộ. 
-- Máy chủ lấy tên người dùng của hệ điều hành hiện tại của client và sử dụng nó làm tên người dùng database. 
+- Máy chủ lấy tên người dùng của hệ điều hành hiện tại của client và sử dụng nó làm tên người dùng database.
+password: dùng mật khẩu thường
 MD5: Yêu cầu mật khẩu 
 SCRAM-SHA-256: 
 - Yêu cầu mật khẩu
