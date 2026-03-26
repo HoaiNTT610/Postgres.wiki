@@ -73,6 +73,25 @@ Lợi ích:
 
 Mã hóa đường truyền (SSL/TLS):
 - Ngăn chặn tấn công Man-in-the-middle bằng cách mã hóa dữ liệu chạy giữa client và server.
+<pre>
+SSL (Secure Sockets Layer): phiên bản cũ (đã lỗi thời)
+TLS (Transport Layer Security): phiên bản mới, đang dùng
+👉 Hiện nay khi nói “SSL” thực chất là TLS
+
+TLS có tác dụng:
+- Dữ liệu được mã hóa → kẻ nghe lén không đọc được
+- Dữ liệu không bị sửa đổi→ nếu bị thay đổi sẽ phát hiện được
+- Authentication: Client biết chắc đang nói chuyện với server thật
+
+TLS trong PostgreSQL hoạt động thế nào
+Khi client connect: psql "sslmode=require host=db.example.com"
+1. Client connect
+2. TLS handshake diễn ra
+3. Server gửi certificate
+4. Client verify
+5. Tạo session key
+6. Query được mã hóa
+</pre>
 
 Ví dụ:
 <pre>
@@ -95,8 +114,16 @@ Dữ liệu truyền tải giữa máy khách (client) và máy chủ (server) s
 - Rò rỉ dữ liệu nhạy cảm
 </pre>
 
-**Cấu hình trên Máy chủ PostgreSQL**
+mTLS (Mutual TLS) – mức cao hơn
+<pre>
+TLS thường:
+- chỉ server có certificate
+mTLS:
+- client cũng có certificate
+- Hai bên xác thực lẫn nhau
 
+hostssl all all 10.0.0.0/24 cert clientcert=verify-full
+</pre>
 
 ## Row-Level Security (RLS) Policy
 
