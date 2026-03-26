@@ -79,7 +79,8 @@ SCRAM-SHA-256:
 
 # **SSL/TLS:**
 
-Thiết lập kết nối bảo mật bằng SSL/TLS để mã hóa dữ liệu truyền tải giữa client và server.
+Mã hóa đường truyền (SSL/TLS):
+- Ngăn chặn tấn công Man-in-the-middle bằng cách mã hóa dữ liệu chạy giữa client và server.
 
 Ví dụ: Thay vì host all all 0.0.0.0/0 md5, bạn sử dụng:
 
