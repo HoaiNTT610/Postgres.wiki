@@ -163,3 +163,11 @@ PgBouncer sẽ:
 - Trả kết quả về app
 - Trả connection về pool (để reuse)
 </pre>
+
+## Timeout & Limit
+
+Một số cấu hình quan trọng:
+<pre>
+statement_timeout = 30000
+idle_in_transaction_session_timeout = 60000
+</pre>
