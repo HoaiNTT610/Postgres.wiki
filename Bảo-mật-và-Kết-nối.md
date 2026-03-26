@@ -1,7 +1,30 @@
 # Bảo mật
 
-## Role Management
+## Authentication
 
+Xác định ai được phép kết nối vào database.
+
+Cấu hình các phương thức xác thực (pg_hba.conf):
+
+<pre>
+Trust: Máy chủ tự động tin cậy người dùng mà không cần mật khẩu hay bất kỳ kiểm tra nào khác. 
+Peer:
+- Chỉ hoạt động trên các kết nối Socket Unix cục bộ. 
+- Máy chủ lấy tên người dùng của hệ điều hành hiện tại của client và sử dụng nó làm tên người dùng database. 
+MD5: Yêu cầu mật khẩu 
+SCRAM-SHA-256: 
+- Yêu cầu mật khẩu
+- Sử dụng thuật toán băm mật khẩu mạnh SCRAM-SHA-256
+</pre>
+
+<img width="643" height="294" alt="image" src="https://github.com/user-attachments/assets/679d18c5-5f25-4654-8c10-24e4190e69e4" />
+
+
+## Authorization
+
+Xác định user được làm gì sau khi đăng nhập.
+
+Role Management
 - Quản lý người dùng, vai trò (Roles), 
 - và quyền hạn (Permissions - GRANT/REVOKE) theo mô hình Principle of Least Privilege.
 
@@ -49,36 +72,6 @@ Lợi ích: Bạn chỉ cần thay đổi quyền của một Vai trò Nhóm, v�
 
 <img width="650" height="354" alt="image" src="https://github.com/user-attachments/assets/62b17614-3c19-4be0-befd-7d05f74985b1" />
 
-## Row-Level Security (RLS) Policy
-
-Đây là cơ chế bảo mật cấp cao nhất, cho phép bạn kiểm soát việc truy cập ở cấp độ hàng (row) của bảng.
-
-Chức năng: RLS cho phép bạn viết các chính sách (Policies) SQL để xác định hàng nào có thể được truy cập, chèn, cập nhật hoặc xóa bởi một vai trò cụ thể.
-
-Lợi ích PoLP: Đảm bảo một người dùng chỉ nhìn thấy dữ liệu thuộc về mình hoặc thuộc đơn vị của mình, ngay cả khi họ có quyền SELECT trên toàn bộ bảng.
-
-<img width="333" height="110" alt="image" src="https://github.com/user-attachments/assets/9535d3d3-2bff-419b-9b5f-511be2e23a3a" />
-
-
-## Authentication Methods
-
-Cấu hình các phương thức xác thực (pg_hba.conf):
-
-Trust: Máy chủ tự động tin cậy người dùng mà không cần mật khẩu hay bất kỳ kiểm tra nào khác. 
-
-Peer:
-- Chỉ hoạt động trên các kết nối Socket Unix cục bộ. 
-- Máy chủ lấy tên người dùng của hệ điều hành hiện tại của client và sử dụng nó làm tên người dùng database. 
-
-MD5: Yêu cầu mật khẩu 
-
-SCRAM-SHA-256: 
-- Yêu cầu mật khẩu
-- Sử dụng thuật toán băm mật khẩu mạnh SCRAM-SHA-256
-
-<img width="643" height="294" alt="image" src="https://github.com/user-attachments/assets/679d18c5-5f25-4654-8c10-24e4190e69e4" />
-
-
 ## SSL/TLS
 
 Mã hóa đường truyền (SSL/TLS):
@@ -93,6 +86,17 @@ hostssl all all 0.0.0.0/0 scram-sha-256
 Nếu không sử dụng SSL/TLS cho kết nối PostgreSQL, dữ liệu truyền tải giữa máy khách (client) và máy chủ (server) sẽ ở dạng văn bản thuần túy (plain text). Điều này dẫn đến những rủi ro bảo mật nghiêm trọng sau
 
 **Cấu hình trên Máy chủ PostgreSQL**
+
+
+## Row-Level Security (RLS) Policy
+
+Đây là cơ chế bảo mật cấp cao nhất, cho phép bạn kiểm soát việc truy cập ở cấp độ hàng (row) của bảng.
+
+Chức năng: RLS cho phép bạn viết các chính sách (Policies) SQL để xác định hàng nào có thể được truy cập, chèn, cập nhật hoặc xóa bởi một vai trò cụ thể.
+
+Lợi ích PoLP: Đảm bảo một người dùng chỉ nhìn thấy dữ liệu thuộc về mình hoặc thuộc đơn vị của mình, ngay cả khi họ có quyền SELECT trên toàn bộ bảng.
+
+<img width="333" height="110" alt="image" src="https://github.com/user-attachments/assets/9535d3d3-2bff-419b-9b5f-511be2e23a3a" />
 
 
 ## Audit Logging
