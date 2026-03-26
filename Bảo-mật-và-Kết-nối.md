@@ -25,51 +25,47 @@ SCRAM-SHA-256:
 
 Xác định user được làm gì sau khi đăng nhập.
 
+<pre>
 Role Management
 - Quản lý người dùng, vai trò (Roles), 
-- và quyền hạn (Permissions - GRANT/REVOKE) theo mô hình Principle of Least Privilege.
+- Quản lý quyền hạn (Permissions - GRANT/REVOKE) theo mô hình Principle of Least Privilege.
+</pre>
 
 **Quản lý người dùng, vai trò (Roles)**
 
+<pre>
 Các Thuộc Tính (Options) Quan trọng của Role
-
 LOGIN:
 - Cho phép role kết nối với cơ sở dữ liệu (tức là nó là một "người dùng" thực sự).
 - Role không có LOGIN thường được dùng làm nhóm.
-
 SUPERUSER:
 - Cấp cho role tất cả các đặc quyền (quyền hạn cao nhất), bỏ qua tất cả các kiểm tra quyền hạn.
-
 CREATEDB:
 - Cho phép role tạo cơ sở dữ liệu mới.
-
 CREATEROLE:
 - Cho phép role tạo, sửa đổi và xóa các role khác.
-
 INHERIT / NOINHERIT:
 - Mặc định là INHERIT. Role có thể kế thừa các quyền hạn của các role mà nó là thành viên.
 - Nếu là NOINHERIT, role phải tự mình được cấp các quyền hạn đó.
-
 CONNECTION LIMIT số:
 - Giới hạn số lượng kết nối đồng thời mà role này có thể tạo.
-
 VALID UNTIL 'thời_gian':
 - Đặt thời điểm mà mật khẩu hoặc role không còn hợp lệ nữa.
+</pre>
 
 **Mô hình Principle of Least Privilege(PoLP)**
 
 Để tuân thủ PoLP, bạn nên sử dụng Vai trò Nhóm (Group Roles):
-
+<pre>
 Tạo Vai trò Nhóm: 
 - Tạo các vai trò đại diện cho các cấp độ truy cập khác nhau (ví dụ: app_read_only, app_read_write, admin_schema).
-
 Cấp Quyền cho Vai trò Nhóm: 
 - Cấp các quyền cần thiết (GRANT) cho các vai trò nhóm này.
-
 Gán Người dùng vào Vai trò Nhóm: 
 - Gán các vai trò nhóm này cho người dùng thực tế (GRANT <vai_trò_nhóm> TO <người_dùng>).
-
-Lợi ích: Bạn chỉ cần thay đổi quyền của một Vai trò Nhóm, và tất cả người dùng thuộc nhóm đó sẽ nhận được cập nhật quyền mà không cần thay đổi từng người dùng.
+Lợi ích:
+- Chỉ cần thay đổi quyền của một Vai trò Nhóm, không cần thay đổi từng người
+</pre>
 
 <img width="650" height="354" alt="image" src="https://github.com/user-attachments/assets/62b17614-3c19-4be0-befd-7d05f74985b1" />
 
