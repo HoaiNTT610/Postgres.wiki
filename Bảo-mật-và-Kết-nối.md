@@ -29,9 +29,10 @@ SCRAM-SHA-256:
 2. host (Kết nối qua TCP/IP)
 - kết nối mạng phổ biến nhất, sử dụng giao thức TCP/IP.
 - Cho phép kết nối từ xa hoặc từ chính máy cục bộ nhưng thông qua địa chỉ IP (như 127.0.0.1 hoặc IP LAN).
-- Có thể là kết nối không mã hóa hoặc có mã hóa (SSL).
-+ Server sẽ kiểm tra nếu client yêu cầu SSL thì cung cấp, nếu không thì truyền dữ liệu dạng văn bản thuần (plain text).
-- Nếu không cấu hình SSL bắt buộc, dữ liệu và mật khẩu có thể bị đánh cắp trên đường truyền mạng.
+- Có thể là kết nối không mã hóa hoặc có mã hóa (SSL). Server sẽ kiểm tra:
++ nếu client yêu cầu SSL thì cung cấp
++ nếu client không yêu cầu SSL thì truyền dữ liệu dạng văn bản thuần (plain text)
+- Nếu không cấu hình SSL bắt buộc, dữ liệu và mật khẩu có thể bị đánh cắp trên đường truyền mạng
 
 3. hostssl (Kết nối bắt buộc mã hóa SSL)
 - Chỉ chấp nhận các kết nối mạng sử dụng mã hóa SSL/TLS.
