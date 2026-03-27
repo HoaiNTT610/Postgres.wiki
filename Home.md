@@ -479,3 +479,20 @@ Layout của Table ảnh hưởng trực tiếp đến hiệu quả của Index:
 </pre>
 
 **Partitioning**
+
+# Hệ thống write-heavy (log/event)
+<pre>
+Hệ thống write-heavy (log/event) có pattern rất khác OLTP thông thường:
+- INSERT liên tục (append-only)
+- Ít UPDATE, gần như không DELETE (hoặc delete theo batch/time)
+- Query chủ yếu theo time range + filter
+→ nếu design giống OLTP bình thường → sẽ nhanh chóng:
+- bloat
+- index chậm
+- autovacuum quá tải
+- disk I/O nghẽn
+3 rule quan trọng nhất:
+- Append-only (tránh update)
+- Partition theo time
+- Tối giản index
+</pre>
