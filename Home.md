@@ -465,6 +465,17 @@ Ví dụ:
 
 **Tối ưu hóa Fillfactor cho HOT Updates**
 
+Fillfactor là một tham số (từ 10 đến 100) xác định lượng dữ liệu sẽ được lấp đầy trong mỗi trang khi thực hiện INSERT.
+- Mặc định (100): Trang được lấp đầy hoàn toàn
+- Dưới 100: Ví dụ Fillfactor = 80, PostgreSQL chỉ lấp đầy 80% trang, dành 20% còn lại cho các bản sao dữ liệu phát sinh từ lệnh UPDATE.
+
+Việc giảm Fillfactor đồng nghĩa với việc bạn cần nhiều không gian lưu trữ hơn cho cùng một lượng dữ liệu.
+
+Do đó, chỉ nên điều chỉnh khi:
+- Bảng có tần suất UPDATE cao: Đặc biệt là cập nhật trên các cột không đánh index.
+- Bảng lớn và gặp vấn đề về Bloat: VACUUM không dọn dẹp kịp các dòng chết.
+- Hiệu suất ghi (Write performance) bị nghẽn: Do phải cập nhật Index liên tục.
+
 **Sử dụng Index phù hợp**
 
 <pre>
