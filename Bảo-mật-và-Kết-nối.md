@@ -18,8 +18,29 @@ SCRAM-SHA-256:
 - Sử dụng thuật toán băm mật khẩu mạnh SCRAM-SHA-256
 </pre>
 
+<pre>
+1. local (Kết nối nội bộ qua Socket)
+- kết nối không thông qua mạng (TCP/IP)
+- Sử dụng Unix Domain Sockets (một file đặc biệt trên hệ thống tập tin, thường nằm ở /var/run/postgresql/).
+- Chỉ hoạt động khi phần mềm client (như psql) và database server nằm trên cùng một máy chủ vật lý.
+-Tốc độ nhanh nhất vì không tốn chi phí xử lý gói tin mạng.
++ Thường kết hợp với phương thức peer để tự động đăng nhập dựa trên user của hệ điều hành Linux.
+
+2. host (Kết nối qua TCP/IP)
+- kết nối mạng phổ biến nhất, sử dụng giao thức TCP/IP.
+- Cho phép kết nối từ xa hoặc từ chính máy cục bộ nhưng thông qua địa chỉ IP (như 127.0.0.1 hoặc IP LAN).
+- Có thể là kết nối không mã hóa hoặc có mã hóa (SSL).
++ Server sẽ kiểm tra nếu client yêu cầu SSL thì cung cấp, nếu không thì truyền dữ liệu dạng văn bản thuần (plain text).
+- Nếu không cấu hình SSL bắt buộc, dữ liệu và mật khẩu có thể bị đánh cắp trên đường truyền mạng.
+
+3. hostssl (Kết nối bắt buộc mã hóa SSL)
+- Chỉ chấp nhận các kết nối mạng sử dụng mã hóa SSL/TLS.
+- Nếu client cố gắng kết nối mà không hỗ trợ hoặc không yêu cầu SSL, PostgreSQL sẽ từ chối ngay lập tức.
+- Dùng hostssl khi database được truy cập qua Internet/mạng để tránh Man-in-the-middle.
+</pre>
 <img width="643" height="294" alt="image" src="https://github.com/user-attachments/assets/679d18c5-5f25-4654-8c10-24e4190e69e4" />
 
+PostgreSQL sẽ đọc file này từ trên xuống dưới. Khi một kết nối gửi đến, nó sẽ dừng lại ở dòng đầu tiên khớp với điều kiện
 
 ## Authorization
 
