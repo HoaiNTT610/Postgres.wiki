@@ -310,11 +310,62 @@ Sử dụng Tablespace để:
 
 Về mặt kỹ thuật, Tablespace hoạt động bằng cách tạo một liên kết tượng trưng (symbolic link) từ thư mục $PGDATA/pg_tblspc/<OID> trỏ đến thư mục vật lý bạn chỉ định (LOCATION).
 
-Here are the primary reasons to use tablespaces in PostgreSQL:
-- Distribute Disk Load: Move data across multiple disks to prevent I/O bottlenecks.
-- Improve Performance: Optimize access speed by placing heavy tables/indexes on faster disks (e.g., SSDs).
-- Separate Storage: Store archival or rarely accessed data on cheaper, slower drives.
-- Manage Storage Efficiently: Helps isolate and organize storage for large applications.
+Các trường hợp thường gặp
+<pre>
+1. Tách DATA và INDEX ra disk khác nhau
+CREATE TABLESPACE fast_ssd LOCATION '/ssd_disk';
+CREATE TABLESPACE slow_hdd LOCATION '/hdd_disk';
+-- Table ở HDD
+CREATE TABLE users (...) TABLESPACE slow_hdd;
+-- Index ở SSD
+CREATE INDEX idx_users_email ON users(email) TABLESPACE fast_ssd;
+Lợi ích:
+Index scan = random I/O → cần SSD
+Table scan = sequential I/O → HDD vẫn ok
+</pre>
+
+<pre>
+2. Phân tầng storage (hot vs cold data)
+dữ liệu mới → SSD
+dữ liệu cũ → HDD
+-- partition mới
+CREATE TABLE orders_2025 PARTITION OF orders
+FOR VALUES FROM ('2025-01-01') TO ('2026-01-01')
+TABLESPACE fast_ssd;
+
+-- partition cũ
+CREATE TABLE orders_2022 PARTITION OF orders
+...
+TABLESPACE slow_hdd;
+👉 Query recent → cực nhanh
+👉 Data cũ → rẻ hơn
+</pre>
+
+<pre>
+3. Giảm contention I/O
+Nếu 1 disk:
+- vừa đọc table
+- vừa đọc index
+- vừa WAL
+→ bottleneck
+
+👉 Tách ra:
+- tablespace A → data
+- tablespace B → index
+- WAL → disk riêng
+</pre>
+
+<pre>
+4. Dùng nhiều disk song song
+CREATE TABLESPACE ts1 LOCATION '/disk1';
+CREATE TABLESPACE ts2 LOCATION '/disk2';
+
+Phân table:
+- users → disk1
+- orders → disk2
+→ tận dụng parallel I/O
+</pre>
+
 
 # **Database Performance**
 
