@@ -62,6 +62,7 @@ PostgreSQL tạo:
 + index files (nếu có)
 </pre>
 
+
 # **Heap page**
 
 <img width="718" height="407" alt="image" src="https://github.com/user-attachments/assets/88511c7f-9847-4da0-94c8-c653fa6dbed1" />
