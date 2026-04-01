@@ -28,10 +28,27 @@ Lưu ý: Lệnh UPDATE thực chất là tổ hợp của DELETE (đánh dấu x
 **Tính nhất quán qua Snapshot**
 
 Khi một Transaction bắt đầu, nó chụp một Snapshot (ảnh chụp trạng thái hệ thống).
-
+- Ví dụ: Snapshot: 102:105:102,104
+- 102: xmin
+- 105: xmax
+- 102,104: xip_list
+<pre>
 Transaction chỉ nhìn thấy các bản ghi thỏa mãn:
 - xmin đã được Commit trước khi Snapshot được tạo.
 -  xmax trống hoặc thuộc về một Transaction chưa Commit (hoặc Commit sau khi Snapshot tạo).
+Khi Transaction đọc đến một dòng (tuple), nó sẽ nhìn vào tag xmin gắn trên dòng đó và so sánh với Snapshot:
+- Nếu tuple_xmin < Snapshot.xmin:
+=> Tuple được hiển thị trong Transaction.
+- Nếu tuple_xmin >= Snapshot.xmax
+=> Đây là dữ liệu từ tương lai (tạo sau khi Snapshot chụp)
+=> Tuple này không được hiển thị trong Transaction.
+- Nếu Snapshot.xmin <= tuple_xmin < Snapshot.xmax:
++ Kiểm tra xem tuple_xmin có nằm trong xip_list không?
+    + Nếu Có: Tức là nó đang chạy, chưa Commit 
+    => Tuple này không được hiển thị trong Transaction.
+    + Nếu Không: Tức là nó đã Commit xong trước khi Snapshot chụp 
+    => Tuple được hiển thị trong Transaction.
+</pre>
 
 Sự khác biệt về Isolation Level:
 - Read Committed (Mặc định): Mỗi câu lệnh lấy một Snapshot mới.
