@@ -28,10 +28,12 @@ Lưu ý: Lệnh UPDATE thực chất là tổ hợp của DELETE (đánh dấu x
 **Tính nhất quán qua Snapshot**
 
 Khi một Transaction bắt đầu, nó chụp một Snapshot (ảnh chụp trạng thái hệ thống).
-- Ví dụ: Snapshot: 102:105:102,104
+<pre>
+Ví dụ: Snapshot: 102:105:102,104
 - 102: xmin
 - 105: xmax
 - 102,104: xip_list
+</pre>
 <pre>
 Transaction chỉ nhìn thấy các bản ghi thỏa mãn:
 - xmin đã được Commit trước khi Snapshot được tạo.
