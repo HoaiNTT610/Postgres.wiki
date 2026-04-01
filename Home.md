@@ -426,6 +426,21 @@ Tối ưu       | 104 bytes | ~78 rows
 Với bảng hàng trăm triệu rows → khác biệt rất lớn
 </pre>
 
+### **Các kỹ thuật để tối ưu hóa layout**
+
+**Column Alignment**
+
+Nếu sắp xếp thứ tự cột không hợp lý, Postgres sẽ chèn các "khoảng trống vô nghĩa" vào giữa các cột, gây lãng phí dung lượng.
+
+Quy tắc:
+- Sắp xếp các cột có kích thước cố định từ lớn đến nhỏ
+- sau đó mới đến các cột có kích thước thay đổi (như text, varchar).
+
+Ví dụ:
+- Tệ: boolean (1b), bigint (8b), boolean (1b), int (4b).
+- Kết quả: Sẽ có nhiều padding giữa các cột để khớp với 8-byte alignment.
+- Tốt: bigint (8b), int (4b), boolean (1b), boolean (1b), text.
+
 ## **HOT (Heap Only Tuple) Updates**
 
 HOT (Heap Only Tuple) cho phép Postgres cập nhật hàng mà không cần phải cập nhật Index, với hai điều kiện kiên quyết:
@@ -447,22 +462,6 @@ Mặc định là 100 (đầy ắp).
 
 Lời khuyên:
 - Đối với các bảng có tần suất UPDATE cao, hãy hạ fillfactor xuống khoảng 80-90.
-
-### **Các kỹ thuật để tối ưu hóa layout**
-
-**Column Alignment**
-
-Nếu sắp xếp thứ tự cột không hợp lý, Postgres sẽ chèn các "khoảng trống vô nghĩa" vào giữa các cột, gây lãng phí dung lượng.
-
-Quy tắc:
-- Sắp xếp các cột có kích thước cố định từ lớn đến nhỏ
-- sau đó mới đến các cột có kích thước thay đổi (như text, varchar).
-
-Ví dụ:
-- Tệ: boolean (1b), bigint (8b), boolean (1b), int (4b).
-- Kết quả: Sẽ có nhiều padding giữa các cột để khớp với 8-byte alignment.
-- Tốt: bigint (8b), int (4b), boolean (1b), boolean (1b), text.
-
 **Quản lý TOAST**
 
 **Tối ưu hóa Fillfactor cho HOT Updates**
