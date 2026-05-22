@@ -35,10 +35,12 @@ PostgreSQL quản lý các table file trên ổ đĩa dựa trên quy tắc phâ
 <pre>
 Bên cạnh file dữ liệu chính (chứa các hàng/row dữ liệu), một bảng có thể có thêm 3 loại file phụ:
 - suffixed with ‘_fsm’: free space map
-[Chi tiết](https://github.com/HoaiNTT610/Postgres/wiki/Visibility-%E2%80%90-Freeze-%E2%80%90Free-Space-Map#free-space-map--fsm)
 - suffixed with ‘_vm’: visibility map
-[Chi tiết](https://github.com/HoaiNTT610/Postgres/wiki/Visibility-%E2%80%90-Freeze-%E2%80%90Free-Space-Map#visibility-map-vm)
 </pre>
+[Chi tiết Free space map](https://github.com/HoaiNTT610/Postgres/wiki/Visibility-%E2%80%90-Freeze-%E2%80%90Free-Space-Map#free-space-map--fsm)
+
+[Chi tiết Visibility map](https://github.com/HoaiNTT610/Postgres/wiki/Visibility-%E2%80%90-Freeze-%E2%80%90Free-Space-Map#visibility-map-vm)
+
 <pre>
 SELECT 
     pg_relation_filepath(oid) AS main_file,
