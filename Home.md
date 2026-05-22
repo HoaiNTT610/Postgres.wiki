@@ -20,11 +20,15 @@ Find table oid:
 </pre>
 <img width="800" height="429" alt="image" src="https://github.com/user-attachments/assets/6d05e3d0-6d0d-47cc-b548-85f4229645a2" />
 
-cách PostgreSQL quản lý các table file trên ổ đĩa
-
-When the file size of tables and indexes exceeds 1GB, PostgreSQL creates a new file named like relfilenode.1 and uses it. 
-- If the new file is filled up, PostgreSQL will create another new file named like relfilenode.2 and so on.
-
+<pre>
+PostgreSQL quản lý các table file trên ổ đĩa dựa trên quy tắc phân đoạn File 1GB (Segmentation)
+- PostgreSQL giới hạn kích thước mỗi file vật lý của bảng/chỉ mục là 1 GB
++ được định nghĩa bởi cấu hình RELSEG_SIZE
+- Nếu bảng lớn hơn 1GB, Postgres sẽ tự động cắt nhỏ thành các file:
+- relfilenode (file đầu tiên),
+- relfilenode.1,
+- relfilenode.2, v.v.
+</pre>
 <img width="635" height="84" alt="image" src="https://github.com/user-attachments/assets/b61c4c8f-86c0-4355-8d82-07028aab7f30" />
 
 each table has two associated files:
