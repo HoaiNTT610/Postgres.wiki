@@ -5,24 +5,23 @@ https://www.interdb.jp/pg/pgsql01/02.html
 <img width="688" height="195" alt="image" src="https://github.com/user-attachments/assets/999e415a-8345-43d8-a5b0-13571fd0886e" />
 
 # **Database Cluster Physical**
-
+<pre>
 A database cluster is basically a single directory
 - It contains some subdirectories and many files
-
 variable PGDATA: thư mục hiện tại của Database Cluster
+</pre>
 
 <pre>
 Find database oid:
-     SELECT datname, oid FROM pg_database WHERE datname = 'sampledb';
-     
+     SELECT datname, oid FROM pg_database WHERE datname = 'sampledb';     
 Find table oid:
      SELECT relname, oid FROM pg_class WHERE relname = 'sampletbl'
 </pre>
 <img width="800" height="429" alt="image" src="https://github.com/user-attachments/assets/6d05e3d0-6d0d-47cc-b548-85f4229645a2" />
 
 <pre>
-PostgreSQL quản lý các table file trên ổ đĩa dựa trên quy tắc phân đoạn File 1GB (Segmentation)
-- PostgreSQL giới hạn kích thước mỗi file vật lý của bảng/chỉ mục là 1 GB
+PostgreSQL quản lý các table file trên ổ đĩa dựa trên quy tắc Segmentation:
+- Kích thước mỗi file vật lý của bảng/chỉ mục giới hạn là 1 GB
 + được định nghĩa bởi cấu hình RELSEG_SIZE
 - Nếu bảng lớn hơn 1GB, Postgres sẽ tự động cắt nhỏ thành các file:
 + relfilenode (file đầu tiên),
@@ -47,9 +46,9 @@ FROM pg_class
 WHERE relname = 'ten_bang_cua_ban';
 </pre>
 
-# **Heap Table**
-
-Bên trong data file của Heap table, Index, Free Space Map và Visibility Map
+# **Layout of a Heap Table File**
+<pre>
+Bên trong một data file của Heap table, Index, Free Space Map và Visibility Map
 - được chia thành các phần nhỏ có kích thước cố định gọi là Page
 - Kích thước mặc định của một Page: 8 KB (8192 bytes)
 - Mỗi Page được đánh số thứ tự (bắt đầu từ 0) gọi là Block numbers
@@ -57,7 +56,7 @@ Bên trong data file của Heap table, Index, Free Space Map và Visibility Map
 
 Khi tất cả các Page hiện có trong data file đã đầy:
 - PostgreSQL sẽ thêm một Page trống mới vào ngay cuối tệp.
-
+</pre>
 <img width="815" height="359" alt="image" src="https://github.com/user-attachments/assets/7678cf0f-a81a-4353-9bfc-6a983ab153cc" />
 
 Một heap table = một file vật lý = chứa nhiều heap page (block)
