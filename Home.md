@@ -29,6 +29,7 @@ When the file size of tables and indexes exceeds 1GB, PostgreSQL creates a new f
 
 each table has two associated files:
 - suffixed with ‘_fsm’: free space map
+[text](https://github.com/HoaiNTT610/Postgres/wiki/Visibility-%E2%80%90-Freeze-%E2%80%90Free-Space-Map#free-space-map--fsm)
 - suffixed with ‘_vm’: visibility map
 
 <pre>
