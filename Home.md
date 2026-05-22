@@ -75,25 +75,24 @@ PostgreSQL tạo:
 
 <img width="718" height="407" alt="image" src="https://github.com/user-attachments/assets/88511c7f-9847-4da0-94c8-c653fa6dbed1" />
 
+<pre>
 Ví dụ: 
 - page size = 8192 bytes
 - Page header: 24 bytes
 - Mỗi ItemId (line pointer): 4 bytes
-
 Khi page mới được tạo: – page trống
 - pd_lower = 24       (header)
 - pd_upper = 8192
 - free_space = 8192 - 24 = 8168 bytes
-
 INSERT 1: tuple #1 size = 120 bytes
 - pd_upper = 8192 - 120 = 8072
 - pd_lower = 24 + 4 = 28 ---Thêm 1 line pointer → tăng pd_lower
 - free_space = pd_upper - pd_lower = 8072 - 28 = 8044 bytes
-
 INSERT 2: tuple #2 size = 200 bytes
 - pd_upper = 8072 - 200 = 7872
 - pd_lower = 28 + 4 = 32
 - free_space = 7872 - 32 = 7840 bytes
+</pre>
 
 ## **Heap Page- Insert**
 
@@ -108,11 +107,11 @@ Ví dụ: UPDATE users SET email = 'x' WHERE id = 1;
 <img width="394" height="296" alt="image" src="https://github.com/user-attachments/assets/4e28681f-b458-47c8-af1a-f121cad16e7d" />
 
 **HOT UPDATE (Heap-Only Tuple)**
-
+<pre>
 Điều kiện:
 - Không update column có index
 - Cùng page còn free space
-
+</pre>
 <img width="393" height="394" alt="image" src="https://github.com/user-attachments/assets/23e4558a-d582-4beb-9443-fbbc0e012cd0" />
 
 ## **Heap Page- Delete**
