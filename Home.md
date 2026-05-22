@@ -52,7 +52,7 @@ Bên trong một data file của Heap table, Index, Free Space Map và Visibilit
 - được chia thành các phần nhỏ có kích thước cố định gọi là Page
 - Kích thước mặc định của một Page: 8 KB (8192 bytes)
 - Mỗi Page được đánh số thứ tự (bắt đầu từ 0) gọi là Block numbers
-- Nhờ Block numbers, PostgreSQL có thể tính toán chính xác vị trí (offset) của dữ liệu trên ổ cứng để đọc nhanh hơn
+- Block numbers để tính toán vị trí (offset) của dữ liệu trên ổ cứng để PostgreSQL đọc nhanh hơn
 
 Khi tất cả các Page hiện có trong data file đã đầy:
 - PostgreSQL sẽ thêm một Page trống mới vào ngay cuối tệp.
