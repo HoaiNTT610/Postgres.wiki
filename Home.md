@@ -52,7 +52,18 @@ Bên trong một data file của Heap table, Index, Free Space Map và Visibilit
 - được chia thành các phần nhỏ có kích thước cố định gọi là Page
 - Kích thước mặc định của một Page: 8 KB (8192 bytes)
 - Mỗi Page được đánh số thứ tự (bắt đầu từ 0) gọi là Block numbers
-- Block numbers để tính toán vị trí (offset) của dữ liệu trên ổ cứng để PostgreSQL đọc nhanh hơn
+- Block numbers để tính toán vị trí (File offset) của dữ liệu trên ổ cứng để PostgreSQL đọc nhanh hơn
+- Nhờ Block number:
++ hệ điều hành có thể nhảy thẳng (lseek) đến vị trí block đó trên ổ cứng
++ mà không cần quét từ đầu file.
+
+Giải thích thêm về File Offset:
+Ví dụ PostgreSQL muốn đọc Block số 3, nó sẽ dùng công thức:
+File Offset = Block Number * Block Size
+- Block Size = Page Size = 8 KB = 8192 bytes
++ Block 0: Bắt đầu từ byte 0 (Offset 0 của file)
++ Block 1: Bắt đầu từ byte 8192 (Offset 8192 của file)
++ Block 2: Bắt đầu từ byte 16384 (Offset 16384 của file)
 
 Khi tất cả các Page hiện có trong data file đã đầy:
 - PostgreSQL sẽ thêm một Page trống mới vào ngay cuối tệp.
@@ -159,13 +170,15 @@ The usual tuple structure
 
 **Type alignment and padding bytes**
 
-Giải thích về offset
+Giải thích về Page Offset
 <pre>
-offset 0 = byte đầu tiên của row
-offset 1 = byte thứ hai
-offset 8 = byte thứ chín
-offset 24 = byte thứ 25
-👉 Offset chỉ là khoảng cách (tính bằng byte) kể từ đầu tuple.
+Khi data đã nạp được Block 8KB đó vào bộ nhớ (Shared Buffers)
+- PostgreSQL cần biết Row (Tuple) đang cần nằm ở đâu bên trong Block đó
+- offset 0 = byte đầu tiên của row
+- offset 1 = byte thứ hai
+- offset 8 = byte thứ chín
+- offset 24 = byte thứ 25
+👉 Offset chỉ là khoảng cách (tính bằng byte) kể từ đầu Page (Block) 8KB.
 </pre>
 
 type alignment và padding bytes
