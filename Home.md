@@ -170,8 +170,8 @@ The usual tuple structure
 
 **Type alignment and padding bytes**
 
-Giải thích về Page Offset
 <pre>
+Giải thích về Page Offset
 Khi data đã nạp được Block 8KB đó vào bộ nhớ (Shared Buffers)
 - PostgreSQL cần biết Row (Tuple) đang cần nằm ở đâu bên trong Block đó
 - offset 0 = byte đầu tiên của row
@@ -181,8 +181,8 @@ Khi data đã nạp được Block 8KB đó vào bộ nhớ (Shared Buffers)
 👉 Offset chỉ là khoảng cách (tính bằng byte) kể từ đầu Page (Block) 8KB.
 </pre>
 
-type alignment và padding bytes
 <pre>
+Tìm hiểu type alignment và padding bytes
 Alignment = đảm bảo dữ liệu bắt đầu tại địa chỉ(offset) phù hợp với kiến trúc CPU.
 Địa chỉ (offset) phải chia hết cho kích thước alignment của type đó.
 Ví dụ:
@@ -304,20 +304,22 @@ ORDER BY waste_percentage DESC;
 </pre>
 
 # **Table space**
-
-**Tablespaces**
-vị trí lưu trữ vật lý của dữ liệu (table, index…) trên hệ thống file
-
-A tablespace is an additional data area outside the base directory
+<pre>
+Tablespaces
+- vị trí lưu trữ vật lý của dữ liệu (table, index…) trên hệ thống file
+- A tablespace is an additional data area outside the base directory
+</pre>
 
 <img width="721" height="412" alt="image" src="https://github.com/user-attachments/assets/50ae4613-6de4-48b5-bc6a-cc4ea7cb50ab" />
 
+<pre>
 Trong hình:
 - $PGDATA/pg_tblspc/: chứa các symbolic link trỏ đến vị trí vật lý của các tablespace ngoài thư mục $PGDATA/
 - 16386 (new_tblspc): Đây là một symbolic link được đặt tên theo OID của tablespace mới (tên là new_tblspc). 
 - Liên kết này trỏ đến vị trí lưu trữ thực tế của tablespace new_tblspc
+</pre>
 
-
+<pre>
 A tablespace is a disk location where the physical data files of database objects (tables, indexes, sequences, etc.) are stored
 
 PostgreSQL comes with two default tablespaces:
@@ -329,9 +331,10 @@ Sử dụng Tablespace để:
 - Điều này rất quan trọng để tối ưu hóa hiệu suất I/O và quản lý dung lượng.
 
 Về mặt kỹ thuật, Tablespace hoạt động bằng cách tạo một liên kết tượng trưng (symbolic link) từ thư mục $PGDATA/pg_tblspc/<OID> trỏ đến thư mục vật lý bạn chỉ định (LOCATION).
+</pre>
 
-Các trường hợp thường gặp
 <pre>
+Các trường hợp thường gặp
 1. Tách DATA và INDEX ra disk khác nhau
 CREATE TABLESPACE fast_ssd LOCATION '/ssd_disk';
 CREATE TABLESPACE slow_hdd LOCATION '/hdd_disk';
