@@ -25,17 +25,20 @@ PostgreSQL quản lý các table file trên ổ đĩa dựa trên quy tắc phâ
 - PostgreSQL giới hạn kích thước mỗi file vật lý của bảng/chỉ mục là 1 GB
 + được định nghĩa bởi cấu hình RELSEG_SIZE
 - Nếu bảng lớn hơn 1GB, Postgres sẽ tự động cắt nhỏ thành các file:
-- relfilenode (file đầu tiên),
-- relfilenode.1,
-- relfilenode.2, v.v.
++ relfilenode (file đầu tiên),
++ relfilenode.1,
++ relfilenode.2, v.v.
 </pre>
+
 <img width="635" height="84" alt="image" src="https://github.com/user-attachments/assets/b61c4c8f-86c0-4355-8d82-07028aab7f30" />
 
-each table has two associated files:
+<pre>
+Bên cạnh file dữ liệu chính (chứa các hàng/row dữ liệu), một bảng có thể có thêm 3 loại file phụ:
 - suffixed with ‘_fsm’: free space map
 [Chi tiết](https://github.com/HoaiNTT610/Postgres/wiki/Visibility-%E2%80%90-Freeze-%E2%80%90Free-Space-Map#free-space-map--fsm)
 - suffixed with ‘_vm’: visibility map
 [Chi tiết](https://github.com/HoaiNTT610/Postgres/wiki/Visibility-%E2%80%90-Freeze-%E2%80%90Free-Space-Map#visibility-map-vm)
+</pre>
 <pre>
 SELECT 
     pg_relation_filepath(oid) AS main_file,
