@@ -71,7 +71,7 @@ PostgreSQL tạo:
 </pre>
 
 
-# **Heap page**
+# **Layout of a Heap page**
 
 <img width="718" height="407" alt="image" src="https://github.com/user-attachments/assets/88511c7f-9847-4da0-94c8-c653fa6dbed1" />
 
@@ -130,7 +130,7 @@ Ví dụ: UPDATE users SET email = 'x' WHERE id = 1;
 <img width="384" height="325" alt="image" src="https://github.com/user-attachments/assets/d6aaad5f-2ef2-4715-8049-190aab2b8de9" />
 
 
-# **Heap tuple**
+# **Layout of a Heap tuple**
 
 <pre>
 Tuple được phân làm 2 loại
