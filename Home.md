@@ -37,9 +37,6 @@ Bên cạnh file dữ liệu chính (chứa các hàng/row dữ liệu), một b
 - suffixed with ‘_fsm’: free space map
 - suffixed with ‘_vm’: visibility map
 </pre>
-[Chi tiết Free space map](https://github.com/HoaiNTT610/Postgres/wiki/Visibility-%E2%80%90-Freeze-%E2%80%90Free-Space-Map#free-space-map--fsm)
-
-[Chi tiết Visibility map](https://github.com/HoaiNTT610/Postgres/wiki/Visibility-%E2%80%90-Freeze-%E2%80%90Free-Space-Map#visibility-map-vm)
 
 <pre>
 SELECT 
