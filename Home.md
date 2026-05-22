@@ -320,7 +320,8 @@ Trong hình:
 </pre>
 
 <pre>
-A tablespace is a disk location where the physical data files of database objects (tables, indexes, sequences, etc.) are stored
+A tablespace is a disk location
+- where the physical data files of database objects (tables, indexes, sequences, etc.) are stored
 
 PostgreSQL comes with two default tablespaces:
  - The pg_default tablespace:
