@@ -500,12 +500,13 @@ Lời khuyên:
 + Hiệu suất ghi (Write performance) bị nghẽn: Do phải cập nhật Index liên tục.
 </pre>
 
+## Quản lý TOAST
 <pre>
-Quản lý TOAST
+
 </pre>
 
+## Index phù hợp
 <pre>
-Sử dụng Index phù hợp
 Layout của Table ảnh hưởng trực tiếp đến hiệu quả của Index:
 - BRIN Index (Block Range Index):
 + Cực kỳ hiệu quả cho các bảng khổng lồ có dữ liệu sắp xếp theo thời gian (tự tương quan vật lý cao).
@@ -516,8 +517,9 @@ Layout của Table ảnh hưởng trực tiếp đến hiệu quả của Index:
 + Điều này cho phép Index Only Scan, tránh việc phải "nhảy" vào Table Layout (Heap) để lấy dữ liệu.
 </pre>
 
+## Partitioning
 <pre>
-**Partitioning**
+
 </pre>
 
 # Hệ thống write-heavy (log/event)
