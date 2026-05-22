@@ -323,14 +323,15 @@ Trong hình:
 A tablespace is a disk location where the physical data files of database objects (tables, indexes, sequences, etc.) are stored
 
 PostgreSQL comes with two default tablespaces:
- - The pg_default tablespace is where PostgreSQL stores all database objects (tables, indexes, sequences, etc.) unless you explicitly specify a different tablespace.
-- The pg_global tablespace stores shared system catalogs that are global to all databases within a single PostgreSQL instance.
+ - The pg_default tablespace:
++ is where PostgreSQL stores all database objects (tables, indexes, sequences, etc.)
++ unless you explicitly specify a different tablespace.
+- The pg_global tablespace:
++ stores shared system catalogs that are global to all databases within a single PostgreSQL instance.
 
 Sử dụng Tablespace để:
 - phân tán dữ liệu và chỉ mục qua nhiều đĩa hoặc hệ thống lưu trữ khác nhau. 
 - Điều này rất quan trọng để tối ưu hóa hiệu suất I/O và quản lý dung lượng.
-
-Về mặt kỹ thuật, Tablespace hoạt động bằng cách tạo một liên kết tượng trưng (symbolic link) từ thư mục $PGDATA/pg_tblspc/<OID> trỏ đến thư mục vật lý bạn chỉ định (LOCATION).
 </pre>
 
 <pre>
@@ -395,13 +396,14 @@ Phân table:
 <img width="1006" height="555" alt="image" src="https://github.com/user-attachments/assets/e7b57a8f-0fa3-453c-979b-dfa66941cc41" />
 
 ## **Optimizing Postgres table layout**
-
+<pre>
 Trong PostgreSQL, việc tối ưu table layout dựa trên type alignment và padding bytes giúp
 - giảm kích thước mỗi row → tăng số row trên mỗi page (8KB) → giảm I/O → query nhanh hơn
 
 Nguyên tắc tối ưu layout
 - Nguyên tắc vàng: Sắp xếp column theo alignment giảm dần
 - Đặt cột 8-byte trước → 4-byte → 2-byte → 1-byte → variable-length
+</pre>
 
 Ví dụ tối ưu thực tế
 <pre>
@@ -449,9 +451,11 @@ Với bảng hàng trăm triệu rows → khác biệt rất lớn
 
 ### **Các kỹ thuật để tối ưu hóa layout**
 
-**Column Alignment**
-
-Nếu sắp xếp thứ tự cột không hợp lý, Postgres sẽ chèn các "khoảng trống vô nghĩa" vào giữa các cột, gây lãng phí dung lượng.
+<pre>
+Column Alignment
+- Nếu sắp xếp thứ tự cột không hợp lý
+-> Postgres sẽ chèn các "khoảng trống vô nghĩa" vào giữa các cột
+-> gây lãng phí dung lượng.
 
 Quy tắc:
 - Sắp xếp các cột có kích thước cố định từ lớn đến nhỏ
@@ -461,46 +465,46 @@ Ví dụ:
 - Tệ: boolean (1b), bigint (8b), boolean (1b), int (4b).
 - Kết quả: Sẽ có nhiều padding giữa các cột để khớp với 8-byte alignment.
 - Tốt: bigint (8b), int (4b), boolean (1b), boolean (1b), text.
+</pre>
 
 ## **HOT (Heap Only Tuple) Updates**
-
-HOT (Heap Only Tuple) cho phép Postgres cập nhật hàng mà không cần phải cập nhật Index, với hai điều kiện kiên quyết:
+<pre>
+HOT (Heap Only Tuple) cho phép Postgres cập nhật hàng mà không cần phải cập nhật Index
+, với hai điều kiện kiên quyết:
 - Cột được cập nhật không nằm trong bất kỳ Index nào.
 - Trang dữ liệu (Data Page) hiện tại còn đủ chỗ trống để chứa phiên bản hàng mới.
 
 Cách thức hoạt động:
-- Thay vì bắt Index trỏ trực tiếp đến Tuple mới, Postgres tạo một "cầu nối" bên trong Page:
+Thay vì bắt Index trỏ trực tiếp đến Tuple mới, Postgres tạo một "cầu nối" bên trong Page:
 - Index vẫn trỏ đến địa chỉ cũ (Root Tuple).
-- Tại vị trí cũ, Postgres đặt một con trỏ trung gian dẫn đến Tuple mới nằm cùng trong Page đó.
-- Khi truy vấn, Postgres đi từ Index -> Vị trí cũ -> Theo con trỏ HOT -> Lấy dữ liệu mới.
-
-**Thiết lập Fillfactor**
-
-fillfactor là thông số quy định Postgres sẽ để lại bao nhiêu trống trong mỗi Page khi INSERT.
-
-Mặc định là 100 (đầy ắp).
-- Với mức này, HOT gần như không thể xảy ra vì không có chỗ trống cho Tuple mới trong cùng Page.
-
-Lời khuyên:
-- Đối với các bảng có tần suất UPDATE cao, hãy hạ fillfactor xuống khoảng 80-90.
-**Quản lý TOAST**
-
-**Tối ưu hóa Fillfactor cho HOT Updates**
-
-Fillfactor là một tham số (từ 10 đến 100) xác định lượng dữ liệu sẽ được lấp đầy trong mỗi trang khi thực hiện INSERT.
-- Mặc định (100): Trang được lấp đầy hoàn toàn
-- Dưới 100: Ví dụ Fillfactor = 80, PostgreSQL chỉ lấp đầy 80% trang, dành 20% còn lại cho các bản sao dữ liệu phát sinh từ lệnh UPDATE.
-
-Việc giảm Fillfactor đồng nghĩa với việc bạn cần nhiều không gian lưu trữ hơn cho cùng một lượng dữ liệu.
-
-Do đó, chỉ nên điều chỉnh khi:
-- Bảng có tần suất UPDATE cao: Đặc biệt là cập nhật trên các cột không đánh index.
-- Bảng lớn và gặp vấn đề về Bloat: VACUUM không dọn dẹp kịp các dòng chết.
-- Hiệu suất ghi (Write performance) bị nghẽn: Do phải cập nhật Index liên tục.
-
-**Sử dụng Index phù hợp**
++ Tại vị trí cũ, Postgres đặt một con trỏ trung gian dẫn đến Tuple mới nằm cùng trong Page đó.
++ Khi truy vấn, Postgres đi từ Index -> Vị trí cũ -> Theo con trỏ HOT -> Lấy dữ liệu mới.
+</pre>
 
 <pre>
+Thiết lập Fillfactor
+- thông số quy định Postgres sẽ để lại bao nhiêu trống trong mỗi Page khi INSERT.
+Mặc định là 100 (đầy ắp).
+- Ở mức này, HOT gần như không thể xảy ra 
+- vì không có chỗ trống cho Tuple mới trong cùng Page.
+Lời khuyên:
+- Đối với các bảng có tần suất UPDATE cao, hãy hạ fillfactor xuống khoảng 80-90.
+- Ví dụ Fillfactor = 80:
++ PostgreSQL chỉ lấp đầy 80% trang,
++ dành 20% còn lại cho các bản sao dữ liệu phát sinh từ lệnh UPDATE.
+- Việc giảm Fillfactor đồng nghĩa với việc cần nhiều không gian lưu trữ hơn cho cùng một lượng dữ liệu.
+- Do đó, chỉ nên điều chỉnh khi:
++ Bảng có tần suất UPDATE cao: Đặc biệt là cập nhật trên các cột không đánh index.
++ Bảng lớn và gặp vấn đề về Bloat: VACUUM không dọn dẹp kịp các dòng chết.
++ Hiệu suất ghi (Write performance) bị nghẽn: Do phải cập nhật Index liên tục.
+</pre>
+
+<pre>
+Quản lý TOAST
+</pre>
+
+<pre>
+Sử dụng Index phù hợp
 Layout của Table ảnh hưởng trực tiếp đến hiệu quả của Index:
 - BRIN Index (Block Range Index):
 + Cực kỳ hiệu quả cho các bảng khổng lồ có dữ liệu sắp xếp theo thời gian (tự tương quan vật lý cao).
@@ -511,7 +515,9 @@ Layout của Table ảnh hưởng trực tiếp đến hiệu quả của Index:
 + Điều này cho phép Index Only Scan, tránh việc phải "nhảy" vào Table Layout (Heap) để lấy dữ liệu.
 </pre>
 
+<pre>
 **Partitioning**
+</pre>
 
 # Hệ thống write-heavy (log/event)
 <pre>
