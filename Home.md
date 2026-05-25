@@ -1,10 +1,10 @@
 https://www.interdb.jp/pg/pgsql01/02.html
 
-# **Database Cluster Logical**
+# **DB Cluster Logical**
 
 <img width="688" height="195" alt="image" src="https://github.com/user-attachments/assets/999e415a-8345-43d8-a5b0-13571fd0886e" />
 
-# **Database Cluster Physical**
+# **DB Cluster Physical**
 <pre>
 A database cluster is basically a single directory
 - It contains some subdirectories and many files
