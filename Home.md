@@ -46,9 +46,9 @@ FROM pg_class
 WHERE relname = 'ten_bang_cua_ban';
 </pre>
 
-# **Layout of a Heap Table File**
+# **Layout of a Heap File**
 <pre>
-Bên trong một data file của Heap table, Index, Free Space Map và Visibility Map
+Bên trong một file (có thể là file của Heap table, Index, Free Space Map hoặc Visibility Map)
 - được chia thành các phần nhỏ có kích thước cố định gọi là Page
 - Kích thước mặc định của một Page: 8 KB (8192 bytes)
 - Mỗi Page được đánh số thứ tự (bắt đầu từ 0) gọi là Block numbers
