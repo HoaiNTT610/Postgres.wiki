@@ -70,7 +70,11 @@ Khi tất cả các Page hiện tại trong file đã đầy:
 </pre>
 <img width="815" height="359" alt="image" src="https://github.com/user-attachments/assets/7678cf0f-a81a-4353-9bfc-6a983ab153cc" />
 
-Một heap table = một file vật lý = chứa nhiều heap page (block)
+<pre>
+Một heap table = một file vật lý.
+Trong file chứa nhiều heap page (block)
+</pre>
+
 <pre>
 Khi bạn tạo bảng: CREATE TABLE users (...);
 PostgreSQL tạo:
