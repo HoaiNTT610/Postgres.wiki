@@ -51,20 +51,21 @@ WHERE relname = 'ten_bang_cua_ban';
 Bên trong một file (có thể là file của Heap table, Index, Free Space Map hoặc Visibility Map)
 - được chia thành các phần nhỏ gọi là Page - có kích thước cố định (mặc định 8 KB = 8192 bytes) 
 - Mỗi Page được đánh số thứ tự (bắt đầu từ 0), gọi là Block numbers
+
 - Block numbers để tính toán vị trí (File offset) của dữ liệu trên ổ cứng để PostgreSQL đọc nhanh hơn
 - Nhờ Block number:
 + hệ điều hành có thể nhảy thẳng (lseek) đến vị trí block đó trên ổ cứng
 + mà không cần quét từ đầu file.
 
-Giải thích thêm về File Offset:
-Ví dụ PostgreSQL muốn đọc Block số 3, nó sẽ dùng công thức:
+Giải thích thêm về File Offset: 
 File Offset = Block Number * Block Size
+Ví dụ PostgreSQL muốn đọc Block số 3, nó sẽ dùng công thức:
 - Block Size = Page Size = 8 KB = 8192 bytes
 + Block 0: Bắt đầu từ byte 0 (Offset 0 của file)
 + Block 1: Bắt đầu từ byte 8192 (Offset 8192 của file)
 + Block 2: Bắt đầu từ byte 16384 (Offset 16384 của file)
 
-Khi tất cả các Page hiện có trong data file đã đầy:
+Khi tất cả các Page hiện tại trong file đã đầy:
 - PostgreSQL sẽ thêm một Page trống mới vào ngay cuối tệp.
 </pre>
 <img width="815" height="359" alt="image" src="https://github.com/user-attachments/assets/7678cf0f-a81a-4353-9bfc-6a983ab153cc" />
