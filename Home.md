@@ -46,7 +46,7 @@ FROM pg_class
 WHERE relname = 'ten_bang_cua_ban';
 </pre>
 
-# **Layout of a Heap File**
+# **Layout of a File**
 <pre>
 Bên trong một file (có thể là file của Heap table, Index, Free Space Map hoặc Visibility Map)
 - được chia thành các phần nhỏ gọi là Page - có kích thước cố định (mặc định 8 KB = 8192 bytes) 
@@ -86,7 +86,7 @@ PostgreSQL tạo:
 </pre>
 
 
-# **Layout of a Heap page**
+# **Layout of a Page**
 
 <img width="718" height="407" alt="image" src="https://github.com/user-attachments/assets/88511c7f-9847-4da0-94c8-c653fa6dbed1" />
 
@@ -144,7 +144,7 @@ Ví dụ: UPDATE users SET email = 'x' WHERE id = 1;
 <img width="384" height="325" alt="image" src="https://github.com/user-attachments/assets/d6aaad5f-2ef2-4715-8049-190aab2b8de9" />
 
 
-# **Layout of a Heap tuple**
+# **Layout of a Tuple**
 
 <pre>
 Tuple được phân làm 2 loại
