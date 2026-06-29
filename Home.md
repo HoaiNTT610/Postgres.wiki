@@ -133,7 +133,7 @@ Khi INSERT hoặc UPDATE, dữ liệu được sửa đổi trực tiếp trên 
 Định kỳ (dựa trên checkpoint_timeout hoặc max_wal_size):
 - tiến trình ngầm của Postgres sẽ quét qua Shared Buffers
 -> gom tất cả các Dirty Pages 8KB này lại và ghi (flush) chúng xuống ổ đĩa một cách tuần tự
--> Việc ghi theo từng block 8KB nguyên vẹn giúp tận dụng tối đa băng thông ghi của các mảng đĩa cứng (RAID) hoặc ổ SSD.
+-> Việc ghi theo từng block 8KB nguyên vẹn giúp tận dụng tối đa băng thông ghi của các ổ đĩa
 </pre>
 
 ### **Heap Page- Insert**
