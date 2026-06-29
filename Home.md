@@ -44,13 +44,15 @@ Bên cạnh file dữ liệu chính (chứa các hàng/row dữ liệu), một b
 </pre>
 
 <pre>
-SELECT 
-    pg_relation_filepath(oid) AS main_file,
-    pg_relation_filepath(oid) || '_fsm' AS fsm_file,
-    pg_relation_filepath(oid) || '_vm' AS vm_file
-FROM pg_class 
-WHERE relname = 'ten_bang_cua_ban';
+Khi tạo bảng: CREATE TABLE users (...);
+PostgreSQL tạo:
+- 1 heap file chính (chứa dữ liệu row)
+- các file phụ:
++ FSM (Free Space Map)
++ VM (Visibility Map)
++ index files (nếu có)
 </pre>
+
 
 # Layout of a File & Layout of a Page
 
@@ -82,17 +84,6 @@ Khi tất cả các Page hiện tại trong file đã đầy:
 Một heap table = một file vật lý.
 Trong file chứa nhiều heap page (block)
 </pre>
-
-<pre>
-Khi bạn tạo bảng: CREATE TABLE users (...);
-PostgreSQL tạo:
-- 1 heap file chính (chứa dữ liệu row)
-- các file phụ:
-+ FSM (Free Space Map)
-+ VM (Visibility Map)
-+ index files (nếu có)
-</pre>
-
 
 ## **Layout of a Page**
 
