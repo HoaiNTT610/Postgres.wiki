@@ -3,19 +3,25 @@ https://www.interdb.jp/pg/pgsql01/02.html
 # **DB Cluster Logical**
 
 <img width="688" height="195" alt="image" src="https://github.com/user-attachments/assets/999e415a-8345-43d8-a5b0-13571fd0886e" />
+<pre>
+Một Cluster là một tập hợp các database được quản lý bởi một instance Postgres duy nhất. 
+Bạn quản lý Users/Roles, Databases, Schemas, và Permissions.
+</pre>
 
 # **DB Cluster Physical**
 <pre>
-A database cluster is basically a single directory
-- It contains some subdirectories and many files
-variable PGDATA: thư mục hiện tại của Database Cluster
+Toàn bộ dữ liệu nằm trong thư mục $PGDATA.
+Mỗi database là một thư mục con (đặt tên theo OID)
+Mỗi table/index là một hoặc nhiều tệp tin vật lý (mặc định tối đa 1GB/file để dễ quản lý ở tầng OS)
 </pre>
 
 <pre>
-Find database oid:
-     SELECT datname, oid FROM pg_database WHERE datname = 'sampledb';     
-Find table oid:
-     SELECT relname, oid FROM pg_class WHERE relname = 'sampletbl'
+Ví dụ: Để tìm đường dẫn file của bảng users, chạy câu lệnh sau:
+SELECT pg_relation_filepath('users');
+Kết quả có thể hiển thị dạng: base/16384/16399
+- base/: Thư mục mặc định chứa dữ liệu của các database.
+- 16384: OID của Database chứa bảng này.
+- 16399: OID (hoặc Filenode) của chính bảng users. Đây chính là tên file vật lý trên ổ cứng.
 </pre>
 <img width="800" height="429" alt="image" src="https://github.com/user-attachments/assets/6d05e3d0-6d0d-47cc-b548-85f4229645a2" />
 
