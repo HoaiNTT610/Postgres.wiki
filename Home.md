@@ -127,9 +127,10 @@ Khi một câu lệnh SQL chạy, nó quét mảng Line Pointers ở đầu tran
 -> mà không cần tốn chi phí giải mã toàn bộ nội dung Tuple nặng nề nằm phía sau.
 
 2. Quản lý trang bẩn (Dirty Pages) và cơ chế Checkpoint
-Khi INSERT hoặc UPDATE, dữ liệu được sửa đổi trực tiếp trên trang 8KB đang nằm ở RAM (Shared Buffers)
+Khi INSERT hoặc UPDATE:
+- dữ liệu được sửa đổi trực tiếp trên trang 8KB đang nằm ở RAM (Shared Buffers)
 -> Trang này lập tức được đánh dấu là Dirty Page
--> Đồng thời, một bản ghi ngắn gọn về thay đổi đó được ghi vào WAL trên đĩa để đảm bảo an toàn dữ liệu (durability).
+-> Đồng thời, một bản ghi ngắn gọn về thay đổi đó được ghi vào WAL trên đĩa để đảm bảo an toàn dữ liệu
 Định kỳ (dựa trên checkpoint_timeout hoặc max_wal_size):
 - tiến trình ngầm của Postgres sẽ quét qua Shared Buffers
 -> gom tất cả các Dirty Pages 8KB này lại và ghi (flush) chúng xuống ổ đĩa một cách tuần tự
