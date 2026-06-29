@@ -52,7 +52,9 @@ FROM pg_class
 WHERE relname = 'ten_bang_cua_ban';
 </pre>
 
-# **Layout of a File**
+# Layout of a File & Layout of a Page
+
+## **Layout of a File**
 <pre>
 Bên trong một file (có thể là file của Heap table, Index, Free Space Map hoặc Visibility Map)
 - được chia thành các phần nhỏ gọi là Page - có kích thước cố định (mặc định 8 KB = 8192 bytes) 
@@ -92,7 +94,7 @@ PostgreSQL tạo:
 </pre>
 
 
-# **Layout of a Page**
+## **Layout of a Page**
 
 <img width="718" height="407" alt="image" src="https://github.com/user-attachments/assets/88511c7f-9847-4da0-94c8-c653fa6dbed1" />
 
@@ -115,11 +117,30 @@ INSERT 2: tuple #2 size = 200 bytes
 - free_space = 7872 - 32 = 7840 bytes
 </pre>
 
-## **Heap Page- Insert**
+<pre>
+Cấu trúc Page giúp tối ưu hóa Buffer Pool như thế nào?
+1. Tận dụng tối đa Line Pointers (ItemId) để tránh khóa (Locking)
+Khi một câu lệnh SQL chạy, nó quét mảng Line Pointers ở đầu trang trước.
+- Mảng này rất nhỏ gọn.
+- Nhờ cấu trúc phân tách giữa Con trỏ (chạy từ trên xuống) và Dữ liệu Tuple (chạy từ dưới lên)
+-> Postgres có thể kiểm tra nhanh Visibility của dòng dữ liệu thông qua con trỏ và metadata
+-> mà không cần tốn chi phí giải mã toàn bộ nội dung Tuple nặng nề nằm phía sau.
+
+2. Quản lý trang bẩn (Dirty Pages) và cơ chế Checkpoint
+Khi INSERT hoặc UPDATE, dữ liệu được sửa đổi trực tiếp trên trang 8KB đang nằm ở RAM (Shared Buffers)
+-> Trang này lập tức được đánh dấu là Dirty Page
+-> Đồng thời, một bản ghi ngắn gọn về thay đổi đó được ghi vào WAL trên đĩa để đảm bảo an toàn dữ liệu (durability).
+Định kỳ (dựa trên checkpoint_timeout hoặc max_wal_size):
+- tiến trình ngầm của Postgres sẽ quét qua Shared Buffers
+-> gom tất cả các Dirty Pages 8KB này lại và ghi (flush) chúng xuống ổ đĩa một cách tuần tự
+-> Việc ghi theo từng block 8KB nguyên vẹn giúp tận dụng tối đa băng thông ghi của các mảng đĩa cứng (RAID) hoặc ổ SSD.
+</pre>
+
+### **Heap Page- Insert**
 
 <img width="381" height="386" alt="image" src="https://github.com/user-attachments/assets/7cda6d6b-4c53-4b78-a8d8-fd219454a08b" />
 
-## **Heap Page- Update**
+### **Heap Page- Update**
 
 **UPDATE thường**
 
@@ -135,7 +156,7 @@ Ví dụ: UPDATE users SET email = 'x' WHERE id = 1;
 </pre>
 <img width="393" height="394" alt="image" src="https://github.com/user-attachments/assets/23e4558a-d582-4beb-9443-fbbc0e012cd0" />
 
-## **Heap Page- Delete**
+### **Heap Page- Delete**
 
 **DELETE (chưa VACUUM)**
 
