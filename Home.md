@@ -214,12 +214,12 @@ The usual tuple structure
 
 <pre>
 Giải thích về Page Offset
-Khi data đã nạp được Block 8KB đó vào bộ nhớ (Shared Buffers)
+Khi Block/Page 8KB đã được nạp vào bộ nhớ (Shared Buffers)
 - PostgreSQL cần biết Row (Tuple) đang cần nằm ở đâu bên trong Block đó
-- offset 0 = byte đầu tiên của row
-- offset 1 = byte thứ hai
-- offset 8 = byte thứ chín
-- offset 24 = byte thứ 25
+- offset 0 = byte đầu tiên của Page
+- offset 1 = byte thứ hai của Page
+- offset 8 = byte thứ chín của Page
+- offset 24 = byte thứ 25 của Page
 👉 Offset chỉ là khoảng cách (tính bằng byte) kể từ đầu Page (Block) 8KB.
 </pre>
 
