@@ -1,4 +1,9 @@
 https://www.interdb.jp/pg/pgsql01/02.html
+<pre>
+Cluster (Database Instance) -> {Database} -> {Tablespaces} 
+-> Relations (Tables/Indexes) -> Segments / Files 
+-> Pages (Blocks) ->Tuples (Rows)
+</pre>
 
 # **DB Cluster Logical**
 
