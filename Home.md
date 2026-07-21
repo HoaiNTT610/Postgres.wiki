@@ -45,7 +45,9 @@ PostgreSQL quản lý các table file trên ổ đĩa dựa trên quy tắc Segm
 <pre>
 Bên cạnh file dữ liệu chính (chứa các hàng/row dữ liệu), một bảng có thể có thêm 3 loại file phụ:
 - suffixed with ‘_fsm’: free space map
++ giúp Postgres nhanh chóng tìm thấy trang (page) nào còn chỗ trống để chèn dữ liệu mới (INSERT) mà không cần quét toàn bộ bảng.
 - suffixed with ‘_vm’: visibility map
++ File này tối ưu hóa cho các tiến trình Vacuum (dọn dẹp) và Index-Only Scans.
 </pre>
 
 <pre>
