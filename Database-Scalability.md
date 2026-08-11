@@ -37,6 +37,7 @@ Lưu ý quan trọng:
 - Luôn ưu tiên Tối ưu hóa (Optimization)
 và Phân vùng (Partitioning) trước khi nghĩ tới Sharding, 
 - vì Sharding làm tăng độ phức tạp của hệ thống lên rất nhiều lần.
+</pre>
 
 # **Horizontal Scaling: Distributing the Load**
 
