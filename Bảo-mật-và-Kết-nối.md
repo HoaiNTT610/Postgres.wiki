@@ -2,18 +2,18 @@
 
 ## Authentication
 
+<pre>
 Xác định ai được phép kết nối vào database.
 
 Cấu hình các phương thức xác thực (pg_hba.conf):
-
-<pre>
-Trust: Máy chủ tự động tin cậy người dùng mà không cần mật khẩu hay bất kỳ kiểm tra nào khác. 
-Peer:
+1. Trust: 
+- Máy chủ tự động tin cậy người dùng mà không cần mật khẩu hay bất kỳ kiểm tra nào khác. 
+2. Peer:
 - Chỉ hoạt động trên các kết nối Socket Unix cục bộ. 
 - Máy chủ lấy tên người dùng của hệ điều hành hiện tại của client và sử dụng nó làm tên người dùng database.
-password: dùng mật khẩu thường
-MD5: Yêu cầu mật khẩu 
-SCRAM-SHA-256: 
+3. password: dùng mật khẩu thường
+4. MD5: Yêu cầu mật khẩu 
+5. SCRAM-SHA-256: 
 - Yêu cầu mật khẩu
 - Sử dụng thuật toán băm mật khẩu mạnh SCRAM-SHA-256
 </pre>
@@ -21,9 +21,9 @@ SCRAM-SHA-256:
 <pre>
 1. local (Kết nối nội bộ qua Socket)
 - kết nối không thông qua mạng (TCP/IP)
-- Sử dụng Unix Domain Sockets (một file đặc biệt trên hệ thống tập tin, thường nằm ở /var/run/postgresql/).
+- Sử dụng Unix Domain Sockets
 - Chỉ hoạt động khi phần mềm client (như psql) và database server nằm trên cùng một máy chủ vật lý.
--Tốc độ nhanh nhất vì không tốn chi phí xử lý gói tin mạng.
+- Tốc độ nhanh nhất vì không tốn chi phí xử lý gói tin mạng.
 + Thường kết hợp với phương thức peer để tự động đăng nhập dựa trên user của hệ điều hành Linux.
 
 2. host (Kết nối qua TCP/IP)
@@ -41,33 +41,34 @@ SCRAM-SHA-256:
 </pre>
 <img width="643" height="294" alt="image" src="https://github.com/user-attachments/assets/679d18c5-5f25-4654-8c10-24e4190e69e4" />
 
-PostgreSQL sẽ đọc file này từ trên xuống dưới. Khi một kết nối gửi đến, nó sẽ dừng lại ở dòng đầu tiên khớp với điều kiện
-
+<pre>
+PostgreSQL sẽ đọc file này từ trên xuống dưới.
+Khi một kết nối gửi đến, nó sẽ dừng lại ở dòng đầu tiên khớp với điều kiện
+</pre>
 ## Authorization
 
+<pre>
 Xác định user được làm gì sau khi đăng nhập.
 
-<pre>
 Role Management
 - Quản lý người dùng, vai trò (Roles), 
 - Quản lý quyền hạn (Permissions - GRANT/REVOKE) theo mô hình Principle of Least Privilege.
 </pre>
 
-**Quản lý người dùng, vai trò (Roles)**
-
 <pre>
 Các Thuộc Tính (Options) Quan trọng của Role
-LOGIN:
+1. LOGIN:
 - Cho phép role kết nối với cơ sở dữ liệu (tức là nó là một "người dùng" thực sự).
 - Role không có LOGIN thường được dùng làm nhóm.
-SUPERUSER:
+2. SUPERUSER:
 - Cấp cho role tất cả các đặc quyền (quyền hạn cao nhất), bỏ qua tất cả các kiểm tra quyền hạn.
-CREATEDB:
+3. CREATEDB:
 - Cho phép role tạo cơ sở dữ liệu mới.
-CREATEROLE:
+4. CREATEROLE:
 - Cho phép role tạo, sửa đổi và xóa các role khác.
-INHERIT / NOINHERIT:
-- Mặc định là INHERIT. Role có thể kế thừa các quyền hạn của các role mà nó là thành viên.
+5. INHERIT / NOINHERIT:
+- Mặc định là INHERIT.
+- Role có thể kế thừa các quyền hạn của các role mà nó là thành viên.
 - Nếu là NOINHERIT, role phải tự mình được cấp các quyền hạn đó.
 CONNECTION LIMIT số:
 - Giới hạn số lượng kết nối đồng thời mà role này có thể tạo.
@@ -75,10 +76,9 @@ VALID UNTIL 'thời_gian':
 - Đặt thời điểm mà mật khẩu hoặc role không còn hợp lệ nữa.
 </pre>
 
-**Mô hình Principle of Least Privilege(PoLP)**
-
-Để tuân thủ PoLP, bạn nên sử dụng Vai trò Nhóm (Group Roles):
 <pre>
+Mô hình Principle of Least Privilege(PoLP)
+Để tuân thủ PoLP, bạn nên sử dụng Vai trò Nhóm (Group Roles):
 Tạo Vai trò Nhóm: 
 - Tạo các vai trò đại diện cho các cấp độ truy cập khác nhau (ví dụ: app_read_only, app_read_write, admin_schema).
 Cấp Quyền cho Vai trò Nhóm: 
@@ -93,9 +93,10 @@ Lợi ích:
 
 ## SSL/TLS
 
+<pre>
 Mã hóa đường truyền (SSL/TLS):
 - Ngăn chặn tấn công Man-in-the-middle bằng cách mã hóa dữ liệu chạy giữa client và server.
-<pre>
+
 SSL (Secure Sockets Layer): phiên bản cũ (đã lỗi thời)
 TLS (Transport Layer Security): phiên bản mới, đang dùng
 👉 Hiện nay khi nói “SSL” thực chất là TLS
