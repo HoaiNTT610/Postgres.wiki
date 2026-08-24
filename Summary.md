@@ -190,26 +190,32 @@ Các tham số then chốt:
 - autovacuum_vacuum_cost_limit: Giới hạn "ngân sách" tài nguyên cho vacuum.
 - autovacuum_vacuum_cost_delay: Thời gian nghỉ để tránh gây nghẽn I/O.
 - maintenance_work_mem: Bộ nhớ cấp cho quá trình quét chỉ mục khi vacuum.
+</pre>
 
+<pre>
 **Làm thế nào để kiểm tra một bảng đang có bao nhiêu "Dead Tuples"?**
-
 Sử dụng view hệ thống pg_stat_all_tables. Cụ thể là cột n_dead_tup.
+</pre>
 
+<pre>
 **Làm sao để giám sát tiến trình của một lệnh VACUUM đang chạy?**
 
 Kiểm tra view pg_stat_progress_vacuum.
-
 Nó cung cấp thông tin về giai đoạn (phase) hiện tại như scanning heap, 
 vacuuming indexes, hay truncating heap.
+</pre>
 
-
+<pre>
 **Khi nào bạn nên chạy VACUUM thủ công thay vì dựa hoàn toàn vào Autovacuum?**
 
 Sau khi xóa một lượng lớn dữ liệu (Bulk Delete), trước khi tạo Index lớn,
 
 hoặc khi phát hiện hiện tượng Bloat nghiêm trọng mà Autovacuum không xử lý kịp do cấu hình thấp.
+</pre>
 
-**Bạn thấy Autovacuum đang chạy nhưng lượng Dead Tuples vẫn không giảm. Nguyên nhân có thể do đâu?**
+<pre>
+**Bạn thấy Autovacuum đang chạy nhưng lượng Dead Tuples vẫn không giảm. 
+Nguyên nhân có thể do đâu?**
 
 Có một Long-running Transaction (giao dịch chạy quá lâu) đang giữ bản snapshot cũ.
 
@@ -218,7 +224,7 @@ Có một Replication Slot bị treo không phản hồi.
 Có các Prepared Transactions (2PC) chưa được commit/rollback.
 
 Ví dụ kịch bản:
-- 10:00 AM: Mở một Transaction A (có thể chỉ là một lệnh SELECT lớn hoặc quên chưa COMMIT).
+- 10:00 AM: Mở một Transaction A (có thể chỉ là một lệnh SELECT lớn hoặc quên chưa COMMIT)
 - 10:05 AM: Hàng loạt lệnh UPDATE ở các phiên bản khác tạo ra 1GB dead tuples.
 - 10:10 AM: Auto-vacuum chạy. Nó muốn dọn 1GB kia.
 
@@ -235,7 +241,9 @@ Mẹo cho bạn:
 - Nhấn mạnh rằng bạn luôn ưu tiên điều chỉnh Autovacuum để nó chạy mượt mà 
 thay vì để bảng bị Bloat rồi mới dùng đến VACUUM FULL, 
 vì lệnh này gây gián đoạn dịch vụ rất lớn.
+</pre>
 
+<pre>
 **Tóm tắt các giai đoạn của một tiến trình VACUUM**
 
 Scan Heap: Quét các trang để tìm dead tuples.
@@ -245,10 +253,13 @@ Vacuum Index: Xóa các con trỏ trỏ tới dead tuples trong các Index.
 Vacuum Heap: Giải phóng dead tuples trong bảng chính.
 
 Truncate: Nếu phần cuối của file bảng là trống, thu hồi và trả lại cho OS (chỉ với Vacuum thường).
+</pre>
 
+<pre>
 **Visibility Map là gì và nó giúp ích gì cho tiến trình Vacuum?**
 
-Visibility Map (VM) là một cấu trúc dữ liệu lưu trữ dưới dạng file (có đuôi _vm) đi kèm với mỗi bảng dữ liệu (heap).
+Visibility Map (VM) là một cấu trúc dữ liệu lưu trữ dưới dạng file (có đuôi _vm) 
+đi kèm với mỗi bảng dữ liệu (heap).
 
 Mỗi trang (page) trong bảng sẽ được đại diện bởi 2 bit trong Visibility Map:
 
@@ -284,7 +295,9 @@ Khi truy vấn, nếu Postgres thấy trang tương ứng trong Visibility Map �
 nó có thể lấy dữ liệu trực tiếp từ Index 
 mà không cần tốn thêm một bước truy cập vào bảng chính (Heap fetch). 
 Điều này giúp tăng tốc độ truy vấn lên gấp nhiều lần.
+</pre>
 
+<pre>
 **Làm sao để biết VM có đang hoạt động tốt không?**
 
 sử dụng extension pg_visibility
