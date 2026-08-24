@@ -74,7 +74,10 @@ Vấn đề Bloat:
 
 Giải pháp:
 - VACUUM: Tiến trình quét và thu hồi không gian từ các Dead Tuples.
-- HOT Updates (Heap Only Tuple): Nếu cập nhật không liên quan đến cột có Index, Postgres sẽ tạo Tuple mới ngay trong cùng một trang dữ liệu để tối ưu hiệu năng và giảm tải cho VACUUM.
+- HOT Updates (Heap Only Tuple): 
+Nếu cập nhật không liên quan đến cột có Index,
+Postgres sẽ tạo Tuple mới ngay trong cùng một trang dữ liệu
+để tối ưu hiệu năng và giảm tải cho VACUUM.
 
 Hai trường hợp ngoại lệ (Vẫn gây chặn):
 Dù MVCC giảm thiểu khóa, nhưng vẫn có 2 tình huống gây ra sự chờ đợi:
@@ -84,32 +87,37 @@ Dù MVCC giảm thiểu khóa, nhưng vẫn có 2 tình huống gây ra sự ch�
 - Người thứ hai phải đợi người thứ nhất Commit hoặc Rollback (Row-level lock).
 
 2. Khóa tường minh (Explicit Locking):
-- Khi dùng SELECT ... FOR UPDATE, người đọc chủ động đặt khóa ghi, khiến các tiến trình ghi khác phải chờ.
+- Khi dùng SELECT ... FOR UPDATE, người đọc chủ động đặt khóa ghi, 
+khiến các tiến trình ghi khác phải chờ.
 
-Mẹo cho bạn: 
-- Khi trả lời, hãy nhấn mạnh rằng MVCC chính là lý do vì sao PostgreSQL xử lý các ứng dụng có lưu lượng truy cập cao (high concurrency) rất tốt nhưng cũng đòi hỏi DBA phải giám sát chặt chẽ tiến trình Autovacuum.
 </pre>
 
 <pre>
 Giới hạn vật lý: Transaction ID Wraparound
 
-Vì PostgreSQL sử dụng số nguyên 32-bit để định danh Transaction ID (XID), nên hệ thống chỉ có tối đa khoảng 4 tỷ ID.
+Vì PostgreSQL sử dụng số nguyên 32-bit để định danh Transaction ID (XID), 
+nên hệ thống chỉ có tối đa khoảng 4 tỷ ID.
 
 Vấn đề:
 - Trong cơ chế MVCC, Postgres so sánh các XID để biết dữ liệu nào "cũ" hay "mới".
 - Nếu XID vượt quá giới hạn 4 tỷ, nó sẽ quay về số 0.
-- Lúc này, một Transaction mới (XID thấp) sẽ nhìn các bản ghi cũ (XID cao) và hiểu lầm rằng đó là dữ liệu của "tương lai", dẫn đến việc toàn bộ dữ liệu cũ bỗng nhiên... biến mất (invisible).
+- Lúc này, một Transaction mới (XID thấp) sẽ nhìn các bản ghi cũ (XID cao) 
+và hiểu lầm rằng đó là dữ liệu của "tương lai", 
+dẫn đến việc toàn bộ dữ liệu cũ bỗng nhiên... biến mất (invisible).
 
 Cơ chế vòng tròn:
 - Để giải quyết, Postgres coi 2 tỷ ID là "quá khứ" và 2 tỷ ID là "tương lai".
 
 Giải pháp (FREEZE):
 - Tiến trình VACUUM đóng vai trò cực kỳ quan trọng ở đây.
-- Nó sẽ thực hiện việc "Freeze" (đóng băng) các Tuple quá cũ bằng cách đánh dấu chúng bằng một XID đặc biệt (FrozenXID).
+- Nó sẽ thực hiện việc "Freeze" (đóng băng) các Tuple quá cũ 
+bằng cách đánh dấu chúng bằng một XID đặc biệt (FrozenXID).
 - Các bản ghi này sẽ được coi là "luôn luôn cũ" đối với mọi Transaction sau này.
 
 Mẹo quản trị: 
-- Nếu DBA để ID chạy quá gần ngưỡng 2 tỷ mà không VACUUM kịp, PostgreSQL sẽ tự động ngừng hoạt động (chuyển sang chế độ Read-only) để bảo vệ dữ liệu khỏi bị mất mát.
+- Nếu DBA để ID chạy quá gần ngưỡng 2 tỷ mà không VACUUM kịp, 
+PostgreSQL sẽ tự động ngừng hoạt động (chuyển sang chế độ Read-only) 
+để bảo vệ dữ liệu khỏi bị mất mát.
 - Đây là tình huống "cấp cứu" mà mọi hệ thống lớn phải tránh.
 </pre>
 
@@ -120,13 +128,20 @@ Mẹo quản trị:
 
 **Trả lời**
 
-Do kiến trúc MVCC của PostgreSQL (không ghi đè dữ liệu mà tạo phiên bản mới), các bản ghi cũ sau khi bị DELETE hoặc UPDATE sẽ trở thành Dead Tuples (tuple "chết"). 
+Do kiến trúc MVCC của PostgreSQL (không ghi đè dữ liệu mà tạo phiên bản mới), 
+các bản ghi cũ sau khi bị DELETE hoặc UPDATE sẽ trở thành Dead Tuples (tuple "chết"). 
 - Nếu không dọn dẹp, chúng sẽ gây ra vấn đề Bloat (phình to dữ liệu).
 
 Tiến trình Vacuum có 3 vai trò cốt lõi:
-- Dọn dẹp Dead Tuples: Đánh dấu không gian của các tuple chết là "trống" để PostgreSQL có thể tái sử dụng cho các dữ liệu mới (INSERT hoặc UPDATE sau này).
-- Cập nhật Visibility Map: Giúp tăng tốc độ truy vấn bằng cách đánh dấu các trang (pages) chỉ chứa dữ liệu "sống", cho phép Index-only scans hoạt động hiệu quả.
-- Chống Transaction ID (XID) Wraparound: Đóng băng (Freeze) các tuple cũ để tránh việc ID giao dịch bị lặp lại (wraparound), một lỗi có thể khiến database ngừng hoạt động để bảo vệ dữ liệu.
+- Dọn dẹp Dead Tuples: 
+Đánh dấu không gian của các tuple chết là "trống" 
+để PostgreSQL có thể tái sử dụng cho các dữ liệu mới (INSERT hoặc UPDATE sau này).
+- Cập nhật Visibility Map: 
+Giúp tăng tốc độ truy vấn bằng cách đánh dấu các trang (pages) chỉ chứa dữ liệu "sống", 
+cho phép Index-only scans hoạt động hiệu quả.
+- Chống Transaction ID (XID) Wraparound: 
+Đóng băng (Freeze) các tuple cũ để tránh việc ID giao dịch bị lặp lại (wraparound), 
+một lỗi có thể khiến database ngừng hoạt động để bảo vệ dữ liệu.
 
 **So sánh VACUUM và VACUUM FULL**
 
@@ -144,18 +159,30 @@ VACUUM FULL
 
 **Lệnh VACUUM thường đi kèm với ANALYZE**
 
-Khi bạn chạy VACUUM ANALYZE, lệnh ANALYZE sẽ đi kèm để thu thập dữ liệu thống kê về phân phối dữ liệu trong các cột.
-- Optimizer (Bộ tối ưu hóa): Dựa vào các thống kê này (như số lượng hàng, giá trị phổ biến nhất, độ lệch dữ liệu) để quyết định chọn kế hoạch thực thi (Execution Plan) nào là tốt nhất (ví dụ: dùng Index Scan hay Sequential Scan).
-- Hệ quả: Nếu Vacuum chạy mà không có Analyze, thống kê sẽ bị lỗi thời (stale statistics), dẫn đến việc Optimizer chọn sai kế hoạch truy vấn, khiến hệ thống chậm đi đáng kể dù dữ liệu đã được dọn dẹp sạch.
+Khi bạn chạy VACUUM ANALYZE, lệnh ANALYZE sẽ đi kèm 
+để thu thập dữ liệu thống kê về phân phối dữ liệu trong các cột.
+- Optimizer (Bộ tối ưu hóa): 
+Dựa vào các thống kê này (như số lượng hàng, giá trị phổ biến nhất, độ lệch dữ liệu) 
+để quyết định chọn kế hoạch thực thi (Execution Plan) nào là tốt nhất 
+(ví dụ: dùng Index Scan hay Sequential Scan).
+- Hệ quả: Nếu Vacuum chạy mà không có Analyze, 
+thống kê sẽ bị lỗi thời (stale statistics), 
+dẫn đến việc Optimizer chọn sai kế hoạch truy vấn, 
+khiến hệ thống chậm đi đáng kể dù dữ liệu đã được dọn dẹp sạch.
 
 **"Khi nào bạn nên dùng VACUUM FULL trong môi trường Production?"**
 - Hạn chế tối đa việc dùng VACUUM FULL vì nó gây downtime. 
 - Thay vào đó, tôi ưu tiên cấu hình Autovacuum linh hoạt cho từng bảng.
-- Nếu bảng bị bloat quá nặng, tôi sẽ sử dụng các công cụ như pg_repack hoặc pg_squeeze để tái cấu trúc bảng mà không gây khóa (online reorganization)
+- Nếu bảng bị bloat quá nặng, 
+tôi sẽ sử dụng các công cụ như pg_repack hoặc pg_squeeze 
+để tái cấu trúc bảng mà không gây khóa (online reorganization)
 
 **Mẹo:**
-- dùng View pg_stat_user_tables để theo dõi khi nào Vacuum chạy lần cuối (last_autovacuum) và lượng rác hiện tại (n_dead_tup) để biết cấu hình của mình đã hiệu quả chưa.
+- dùng View pg_stat_user_tables để theo dõi khi nào Vacuum chạy lần cuối (last_autovacuum) 
+và lượng rác hiện tại (n_dead_tup) để biết cấu hình của mình đã hiệu quả chưa.
+</pre>
 
+<pre>
 **Autovacuum là gì? Bạn sẽ điều chỉnh những tham số nào nếu Autovacuum chạy quá chậm?**
 
 Các tham số then chốt:
@@ -172,7 +199,8 @@ Sử dụng view hệ thống pg_stat_all_tables. Cụ thể là cột n_dead_tu
 
 Kiểm tra view pg_stat_progress_vacuum.
 
-Nó cung cấp thông tin về giai đoạn (phase) hiện tại như scanning heap, vacuuming indexes, hay truncating heap.
+Nó cung cấp thông tin về giai đoạn (phase) hiện tại như scanning heap, 
+vacuuming indexes, hay truncating heap.
 
 
 **Khi nào bạn nên chạy VACUUM thủ công thay vì dựa hoàn toàn vào Autovacuum?**
@@ -194,7 +222,9 @@ Ví dụ kịch bản:
 - 10:05 AM: Hàng loạt lệnh UPDATE ở các phiên bản khác tạo ra 1GB dead tuples.
 - 10:10 AM: Auto-vacuum chạy. Nó muốn dọn 1GB kia.
 
-Kết quả: VACUUM kiểm tra và thấy Transaction A vẫn đang chạy từ lúc 10:00. Nó không biết liệu Transaction A có cần đọc các bản ghi cũ kia không, nên nó bỏ qua (skip) việc dọn dẹp các bản ghi đó.
+Kết quả: VACUUM kiểm tra và thấy Transaction A vẫn đang chạy từ lúc 10:00. 
+Nó không biết liệu Transaction A có cần đọc các bản ghi cũ kia không, 
+nên nó bỏ qua (skip) việc dọn dẹp các bản ghi đó.
 
 Cách kiểm soát và khắc phục:
 - Sử dụng view pg_stat_activity để tìm các transaction chạy quá thời gian cho phép.
@@ -202,7 +232,9 @@ Cách kiểm soát và khắc phục:
 - Giám sát Bloat: Sử dụng các extension như pgstattuple để kiểm tra tỷ lệ "rác" trong bảng.
 
 Mẹo cho bạn:
-- Nhấn mạnh rằng bạn luôn ưu tiên điều chỉnh Autovacuum để nó chạy mượt mà thay vì để bảng bị Bloat rồi mới dùng đến VACUUM FULL, vì lệnh này gây gián đoạn dịch vụ rất lớn.
+- Nhấn mạnh rằng bạn luôn ưu tiên điều chỉnh Autovacuum để nó chạy mượt mà 
+thay vì để bảng bị Bloat rồi mới dùng đến VACUUM FULL, 
+vì lệnh này gây gián đoạn dịch vụ rất lớn.
 
 **Tóm tắt các giai đoạn của một tiến trình VACUUM**
 
@@ -225,7 +257,8 @@ Bit 0 (all-visible):
 - Điều này đồng nghĩa với việc trang đó không chứa dead tuples.
 
 Bit 1 (all-frozen):
-- Nếu được bật, nghĩa là tất cả các tuple trong trang đó đã được "đóng băng" (frozen), giúp quá trình vacuum ngăn chặn XID wraparound nhanh hơn.
+- Nếu được bật, nghĩa là tất cả các tuple trong trang đó đã được "đóng băng" (frozen), 
+giúp quá trình vacuum ngăn chặn XID wraparound nhanh hơn.
 
 Vai trò đối với tiến trình VACUUM
 
@@ -233,22 +266,29 @@ Vai trò đối với tiến trình VACUUM
 
 Bỏ qua các trang sạch (Skip Pages):
 - Khi VACUUM chạy, nó sẽ kiểm tra VM trước.
-- Nếu một trang được đánh dấu là all-visible, Vacuum sẽ bỏ qua trang đó vì biết chắc chắn không có rác cần dọn.
-- Điều này giúp giảm thiểu cực lớn tải trọng I/O, đặc biệt với các bảng dữ liệu khổng lồ (vài TB) nhưng ít thay đổi.
+- Nếu một trang được đánh dấu là all-visible, 
+Vacuum sẽ bỏ qua trang đó vì biết chắc chắn không có rác cần dọn.
+- Điều này giúp giảm thiểu cực lớn tải trọng I/O, 
+đặc biệt với các bảng dữ liệu khổng lồ (vài TB) nhưng ít thay đổi.
 
 Tối ưu hóa Freezing:
-- Trong các phiên bản Postgres gần đây, VM giúp tiến trình vacuum xác định nhanh các trang cần đóng băng XID mà không cần đọc lại toàn bộ dữ liệu, giúp ngăn chặn lỗi Wraparound hiệu quả hơn.
+- Trong các phiên bản Postgres gần đây, 
+VM giúp tiến trình vacuum xác định nhanh các trang cần đóng băng XID 
+mà không cần đọc lại toàn bộ dữ liệu, giúp ngăn chặn lỗi Wraparound hiệu quả hơn.
 
 Ngoài việc giúp Vacuum, VM là yếu tố tiên quyết để tính năng Index-Only Scan hoạt động:
 
 Bình thường, Index không chứa thông tin về việc một tuple có còn "sống" hay không (do MVCC).
 
-Khi truy vấn, nếu Postgres thấy trang tương ứng trong Visibility Map được đánh dấu là all-visible, nó có thể lấy dữ liệu trực tiếp từ Index mà không cần tốn thêm một bước truy cập vào bảng chính (Heap fetch). Điều này giúp tăng tốc độ truy vấn lên gấp nhiều lần.
+Khi truy vấn, nếu Postgres thấy trang tương ứng trong Visibility Map được đánh dấu là all-visible, 
+nó có thể lấy dữ liệu trực tiếp từ Index 
+mà không cần tốn thêm một bước truy cập vào bảng chính (Heap fetch). 
+Điều này giúp tăng tốc độ truy vấn lên gấp nhiều lần.
 
 **Làm sao để biết VM có đang hoạt động tốt không?**
 
 sử dụng extension pg_visibility
-
+</pre>
 
 
 # **Write-Ahead Logging (WAL)**
