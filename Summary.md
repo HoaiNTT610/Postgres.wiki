@@ -1,40 +1,42 @@
 # **MVCC**
+<pre>
+Câu hỏi: MVCC là gì và nó hoạt động như thế nào trong PostgreSQL?
 
-**Câu hỏi: MVCC là gì và nó hoạt động như thế nào trong PostgreSQL?**
-
-**Trả lời:**
-
-**MVCC (Multi-Version Concurrency Control)**
+MVCC (Multi-Version Concurrency Control)
 - là cơ chế kiểm soát truy cập đồng thời
 - cho phép nhiều người dùng đọc và ghi vào cơ sở dữ liệu cùng lúc mà không xung đột.
 
 Trong các hệ thống dùng cơ chế Locking truyền thống:
-- khi một tiến trình đang Ghi (Write), nó sẽ khóa hàng đó lại khiến tiến trình Đọc (Read) phải chờ và ngược lại
+- khi một tiến trình đang Ghi (Write), 
+nó sẽ khóa hàng đó lại khiến tiến trình Đọc (Read) phải chờ và ngược lại
 - Điều này tạo ra nút thắt cổ chai khi hệ thống có nhiều người dùng.
 
 PostgreSQL giải quyết vấn đề này bằng MVCC với nguyên tắc:
 - Readers don't block writers, and writers don't block readers.
+</pre>
 
-**Cách thức hoạt động: Tuples & Hidden Columns**
+<pre>
+Cách thức hoạt động: Tuples & Hidden Columns
 
 Thay vì ghi đè lên dữ liệu cũ, Postgres lưu trữ nhiều phiên bản của cùng một hàng (gọi là các Tuples).
 
 Để quản lý, mỗi Tuple có 2 cột ẩn:
 - xmin: ID của Transaction (XID) tạo ra bản ghi này.
-- xmax: ID của Transaction xóa hoặc cập nhật bản ghi này. Nếu xmax = 0, bản ghi vẫn đang có hiệu lực.
+- xmax: ID của Transaction xóa hoặc cập nhật bản ghi này. 
+Nếu xmax = 0, bản ghi vẫn đang có hiệu lực.
 
-Lưu ý: Lệnh UPDATE thực chất là tổ hợp của DELETE (đánh dấu xmax vào bản ghi cũ) và INSERT (tạo bản ghi mới với xmin mới).
+Lưu ý: Lệnh UPDATE thực chất là tổ hợp của DELETE (đánh dấu xmax vào bản ghi cũ)
+và INSERT (tạo bản ghi mới với xmin mới).
+</pre>
 
-**Tính nhất quán qua Snapshot**
-
-Khi một Transaction bắt đầu, nó chụp một Snapshot (ảnh chụp trạng thái hệ thống).
 <pre>
+Tính nhất quán qua Snapshot:
+Khi một Transaction bắt đầu, nó chụp một Snapshot (ảnh chụp trạng thái hệ thống).
 Ví dụ: Snapshot: 102:105:102,104
 - 102: xmin
 - 105: xmax
 - 102,104: xip_list
-</pre>
-<pre>
+
 Transaction chỉ nhìn thấy các bản ghi thỏa mãn:
 - xmin đã được Commit trước khi Snapshot được tạo.
 -  xmax trống hoặc thuộc về một Transaction chưa Commit (hoặc Commit sau khi Snapshot tạo).
@@ -52,11 +54,17 @@ Khi Transaction đọc đến một dòng (tuple), nó sẽ nhìn vào tag xmin 
     => Tuple được hiển thị trong Transaction.
 </pre>
 
+<pre>
 Sự khác biệt về Isolation Level:
-- Read Committed (Mặc định): Mỗi câu lệnh lấy một Snapshot mới.
-- Repeatable Read: Cả Transaction chỉ dùng duy nhất một Snapshot từ lúc bắt đầu (dễ gây kẹt VACUUM nếu Transaction chạy quá lâu).
+- Read Committed (Mặc định): 
+Mỗi câu lệnh lấy một Snapshot mới.
+- Repeatable Read: 
+Cả Transaction chỉ dùng duy nhất một Snapshot từ lúc bắt đầu
+=> dễ gây kẹt VACUUM nếu Transaction chạy quá lâu.
+</pre>
 
-**Ưu điểm và Hệ quả (Bloat & VACUUM)**
+<pre>
+Ưu điểm và Hệ quả (Bloat & VACUUM)
 
 Ưu điểm:
 - Hiệu năng cực cao trong môi trường nhiều truy cập đồng thời (High Concurrency).
@@ -68,21 +76,22 @@ Giải pháp:
 - VACUUM: Tiến trình quét và thu hồi không gian từ các Dead Tuples.
 - HOT Updates (Heap Only Tuple): Nếu cập nhật không liên quan đến cột có Index, Postgres sẽ tạo Tuple mới ngay trong cùng một trang dữ liệu để tối ưu hiệu năng và giảm tải cho VACUUM.
 
-**Hai trường hợp ngoại lệ (Vẫn gây chặn)**
-
+Hai trường hợp ngoại lệ (Vẫn gây chặn):
 Dù MVCC giảm thiểu khóa, nhưng vẫn có 2 tình huống gây ra sự chờ đợi:
 
-Ghi chặn Ghi (Write-Write Conflict):
+1. Ghi chặn Ghi (Write-Write Conflict):
 - Hai Transaction cùng UPDATE một hàng.
 - Người thứ hai phải đợi người thứ nhất Commit hoặc Rollback (Row-level lock).
 
-Khóa tường minh (Explicit Locking):
+2. Khóa tường minh (Explicit Locking):
 - Khi dùng SELECT ... FOR UPDATE, người đọc chủ động đặt khóa ghi, khiến các tiến trình ghi khác phải chờ.
 
 Mẹo cho bạn: 
 - Khi trả lời, hãy nhấn mạnh rằng MVCC chính là lý do vì sao PostgreSQL xử lý các ứng dụng có lưu lượng truy cập cao (high concurrency) rất tốt nhưng cũng đòi hỏi DBA phải giám sát chặt chẽ tiến trình Autovacuum.
+</pre>
 
-**Giới hạn vật lý: Transaction ID Wraparound**
+<pre>
+Giới hạn vật lý: Transaction ID Wraparound
 
 Vì PostgreSQL sử dụng số nguyên 32-bit để định danh Transaction ID (XID), nên hệ thống chỉ có tối đa khoảng 4 tỷ ID.
 
@@ -102,11 +111,11 @@ Giải pháp (FREEZE):
 Mẹo quản trị: 
 - Nếu DBA để ID chạy quá gần ngưỡng 2 tỷ mà không VACUUM kịp, PostgreSQL sẽ tự động ngừng hoạt động (chuyển sang chế độ Read-only) để bảo vệ dữ liệu khỏi bị mất mát.
 - Đây là tình huống "cấp cứu" mà mọi hệ thống lớn phải tránh.
-
+</pre>
 
 
 # **Vacuum**
-
+<pre>
 **Câu hỏi: Tiến trình Vacuum có vai trò gì? Sự khác biệt giữa VACUUM và VACUUM FULL?**
 
 **Trả lời**
