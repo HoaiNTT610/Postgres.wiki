@@ -1,107 +1,12 @@
-# Quyết định để đánh index
-<pre>
-Query có WHERE, JOIN, ORDER BY, GROUP BY
-- Nếu không có WHERE, JOIN => cần lấy data của full bảng → index ít tác dụng
 
-Query có trả về nhiều hay ít record?
-- Nếu trả nhiều (10%–100% bảng) → index ít tác dụng
-- Nếu trả ít (1%–5% bảng) → index rất hiệu quả
-
-Cardinality
-- Cột có nhiều giá trị khác nhau (ví dụ: email, user_id). Index cực kỳ hiệu quả.
-- Cột có ít giá trị lặp đi lặp lại (ví dụ: gender nam/nữ, status 0/1). Dù bạn có dùng WHERE status = 1, hệ thống thường sẽ quét toàn bộ bảng (Full Table Scan) vì index không giúp lọc được bao nhiêu.
-
-Kích thước bảng
-
-Query chạy thường xuyên hay không
-
-Nullability
-- Cột chứa quá nhiều NULL không nên đánh index?? Check lại tùy hệ quản trị CSDL
-- Postgres có cơ chế xử lý NULL khá thông minh so với các hệ quản trị CSDL khác
-- Partial Index là "vũ khí hạng nặng" của PostgreSQL giúp giải quyết triệt để vấn đề cột nhiều NULL
-</pre>
-
-<pre>
-CREATE INDEX idx_user_phone_not_null 
-ON users (phone_number) 
-WHERE phone_number IS NOT NULL;
-</pre>
-
-
-# Tiêu chí để có index tốt
-<pre>
-Thứ tự cột để đánh index
-- Selectivity (quan trọng nhất). Đặt cột có tính phân giải cao trước
-- Ví dụ: user_id, uuid, phone, email trước gender, status, boolean
-- Kiểu so sánh cột: Equality đặt trước, Range đặt sau. Nhưng phải xem dữ liệu thực tế (selectivity quyết định).
-- Tuy nhiên phải kiểm tra tần suất query. Nếu 90% query lọc theo user_id, 10% lọc theo product_id thì (user_id, product_id) hợp lý hơn.
-
-Nếu tạo (A,B,C)
-- câu lọc A=… hoặc A,B=… sẽ dùng được
-- lọc B=… hoặc C=… thì không dùng được
-
-Index nên cover đồng thời:
-- filter
-- order
-- limit
-
-multi column > nhiều single index
-- Tránh tạo: (a), (b) và (a,b)
-
-partial index nếu chỉ lọc một subset
-- CREATE INDEX ON orders(created_at) WHERE status = 'success';
-
-INCLUDE columns để dùng index only scan
-- CREATE INDEX ON orders(customer_id) INCLUDE(created_at, total);
-- Giảm I/O khi query chỉ đọc dữ liệu.
-
-Nếu index dài + write nhiều → dùng BRIN
-- Bảng log vài trăm triệu tuple, (created_at, id) bằng B-Tree sẽ rất nặng → BRIN tốt hơn (block range index).
-
-B-tree index depth càng sâu → lookup cost tăng.
-- Index quá nhiều rows → depth tăng.
-- Solution: partial index, BRIN, archive old data
-
-Tần suất Read vs. Write data
-- Nếu một cột được cập nhật liên tục (ví dụ: last_login_at), việc đánh Index trên đó có thể làm chậm toàn bộ hệ thống ghi
-
-Kích thước kiểu dữ liệu (Index Key Size)
-- Độ rộng của Index ảnh hưởng trực tiếp đến số lượng trang dữ liệu (pages) phải nạp vào RAM (Buffer Cache).
-- Ưu tiên Index trên các kiểu dữ liệu có kích thước cố định và nhỏ (Integer, BigInt) hơn là kiểu chuỗi (Varchar, Text).
-- Nếu bắt buộc phải Index một văn bản dài, hãy cân nhắc chỉ lấy một phần đầu của chuỗi (Prefix Index).
-
-Sử dụng Index cho Join (Join Columns)
-- Luôn đảm bảo các cột tham gia vào mệnh đề ON của JOIN được đánh Index ở cả hai phía (đặc biệt là phía bảng bị Join) để tránh Nested Loop Join phải quét toàn bộ bảng (Sequential Scan).
-</pre>
-# **Tình huống Prefetch penalty**
-<pre>
-Prefetch penalty thường xảy ra ở hai kịch bản:
-- Index Scan vs. Table Scan
-- Index Range Scan quá rộng
-Khi bạn truy vấn một khoảng dữ liệu (ví dụ: WHERE id > 100 AND id < 100000), Database có thể kích hoạt cơ chế đọc trước hàng loạt.
-
-Khi index scan, PostgreSQL phải:
-- tìm row theo index
-- nhảy vào heap page tương ứng
-
-Nếu dữ liệu table không theo cùng thứ tự với index, thì mỗi lookup sẽ đi đến một page khác nhau.
-- nhiều random IO
-- mất thời gian
-- phải prefetch nhiều blocks = penalty
-</pre>
-
-<pre>
-Giả sử có index: CREATE INDEX idx_orders_created ON orders(created_at);
-
-Nhưng dữ liệu trong heap không được lưu theo timestamp.
-</pre>
 <img width="236" height="131" alt="image" src="https://github.com/user-attachments/assets/c4f5e27b-9657-4b6b-adcb-89dbd4ec8f17" />
+
 <pre>
 Index thì order theo thời gian đúng, nhưng heap thì lưu lung tung.
-
 → Khi đọc range: WHERE created_at >= now() - interval '7 days'
 - PostgreSQL phải nhảy đến từng row, từng page khác nhau → random IO rất lớn.
 </pre>
+
 **Heap file**
 <pre>
 là vùng dữ liệu “physical” trong table. Dữ liệu được lưu theo thứ tự INSERT, không theo index.
