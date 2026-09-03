@@ -1,5 +1,5 @@
 # Quyết định để đánh index
-
+<pre>
 Query có WHERE, JOIN, ORDER BY, GROUP BY
 - Nếu không có WHERE, JOIN => cần lấy data của full bảng → index ít tác dụng
 
@@ -19,6 +19,8 @@ Nullability
 - Cột chứa quá nhiều NULL không nên đánh index?? Check lại tùy hệ quản trị CSDL
 - Postgres có cơ chế xử lý NULL khá thông minh so với các hệ quản trị CSDL khác
 - Partial Index là "vũ khí hạng nặng" của PostgreSQL giúp giải quyết triệt để vấn đề cột nhiều NULL
+</pre>
+
 <pre>
 CREATE INDEX idx_user_phone_not_null 
 ON users (phone_number) 
@@ -27,7 +29,7 @@ WHERE phone_number IS NOT NULL;
 
 
 # Tiêu chí để có index tốt
-
+<pre>
 Thứ tự cột để đánh index
 - Selectivity (quan trọng nhất). Đặt cột có tính phân giải cao trước
 - Ví dụ: user_id, uuid, phone, email trước gender, status, boolean
@@ -70,9 +72,9 @@ Kích thước kiểu dữ liệu (Index Key Size)
 
 Sử dụng Index cho Join (Join Columns)
 - Luôn đảm bảo các cột tham gia vào mệnh đề ON của JOIN được đánh Index ở cả hai phía (đặc biệt là phía bảng bị Join) để tránh Nested Loop Join phải quét toàn bộ bảng (Sequential Scan).
-
+</pre>
 # **Tình huống Prefetch penalty**
-
+<pre>
 Prefetch penalty thường xảy ra ở hai kịch bản:
 - Index Scan vs. Table Scan
 - Index Range Scan quá rộng
@@ -86,20 +88,22 @@ Nếu dữ liệu table không theo cùng thứ tự với index, thì mỗi loo
 - nhiều random IO
 - mất thời gian
 - phải prefetch nhiều blocks = penalty
+</pre>
 
+<pre>
 Giả sử có index: CREATE INDEX idx_orders_created ON orders(created_at);
 
 Nhưng dữ liệu trong heap không được lưu theo timestamp.
-
+</pre>
 <img width="236" height="131" alt="image" src="https://github.com/user-attachments/assets/c4f5e27b-9657-4b6b-adcb-89dbd4ec8f17" />
-
+<pre>
 Index thì order theo thời gian đúng, nhưng heap thì lưu lung tung.
 
 → Khi đọc range: WHERE created_at >= now() - interval '7 days'
 - PostgreSQL phải nhảy đến từng row, từng page khác nhau → random IO rất lớn.
-
+</pre>
 **Heap file**
-
+<pre>
 là vùng dữ liệu “physical” trong table. Dữ liệu được lưu theo thứ tự INSERT, không theo index.
 
 Nếu INSERT không theo created_at tăng dần → heap rời rạc.
@@ -107,15 +111,15 @@ Nếu INSERT không theo created_at tăng dần → heap rời rạc.
 Nếu UPDATE nhiều → tuple mới sinh ra ở page khác → heap ngày càng loạn.
 
 → Index scan phải chuyển page liên tục → random I/O.
-
+</pre>
 # **Implicit Casting**
-
+<pre>
 Nếu cột phone là varchar nhưng query WHERE phone = 0987654321 (truyền vào kiểu int)
 - PostgreSQL sẽ phải convert toàn bộ cột sang số để so sánh.
 - Hệ quả: Index bị vô hiệu hóa, dẫn đến Sequential Scan.
-
+</pre>
 # **Surgical Indexing với Partial Index**
-
+<pre>
 table Tasks có 10 triệu dòng
 - trong đó 9.9 triệu dòng đã status = 'completed'
 - chỉ quan tâm đến các task đang xử lý (status = 'processing').
@@ -126,15 +130,15 @@ WHERE status = 'processing';
 Lợi ích:
 - Index này cực nhỏ, nằm trọn trong RAM
 - giúp tìm kiếm task mới nhanh gấp hàng chục lần so với việc đánh index lên toàn bộ cột status.
-
+</pre>
 # **Hiệu ứng "Clustering Factor"**
-
+<pre>
 PostgreSQL có một chỉ số gọi là correlation trong pg_stats.
 - Nếu dữ liệu trên đĩa được sắp xếp vật lý gần giống với thứ tự của Index (ví dụ: cột id tăng dần hoặc created_at), Index sẽ chạy cực nhanh vì giảm được việc "nhảy" đầu đọc giữa các block khác nhau.
 - Nếu một bảng bị query theo thời gian rất nhiều nhưng dữ liệu bị xáo trộn do update/delete, hãy cân nhắc dùng lệnh CLUSTER table_name USING index_name; để sắp xếp lại bảng (lưu ý: lệnh này gây khóa bảng).
-
+</pre>
 # **Btree Index**
-
+<pre>
 **B-trees have a few important traits:**
 
 B-trees are balanced
@@ -145,7 +149,7 @@ B-trees are multi-branched, that is, each page (usually 8 KB) contains a lot of 
 
 Data in the index is sorted in nondecreasing order (both between pages and inside each page), and same-level pages are connected to one another by a bidirectional list. 
 - Therefore, we can get an ordered data set just by a list walk one or the other direction without returning to the root each time.
-
+</pre>
 <img width="681" height="326" alt="image" src="https://github.com/user-attachments/assets/06fa9bf8-436f-4502-8c3e-89cfee122c15" />
 
 **A 3-level B-tree index**
@@ -168,22 +172,22 @@ indexed-field = expression
 
 
 ### **Search by inequality**
-
+<pre>
 condition "indexed-field ≤ expression" (or "indexed-field ≥ expression"), 
 - first : find a value (if any) in the index by the equality condition "indexed-field = expression" 
 - then walk through leaf pages in the appropriate direction to the end.
-
+</pre>
 **Ex: search for n ≤ 35:**
 
 <img width="675" height="319" alt="image" src="https://github.com/user-attachments/assets/5c9523c7-bc51-4ab8-b879-590bceff17a8" />
 
 ### **Search by range**
-
+<pre>
 When searching by range "expression1 ≤ indexed-field ≤ expression2":
 - find a value by condition "indexed-field = expression1"
 - and then keep walking through leaf pages while the condition "indexed-field ≤ expression2" is met; 
 - or vice versa: start with the second expression and walk in an opposite direction until we reach the first expression.
-
+</pre>
 **The figure shows this process for condition 23 ≤ n ≤ 64:**
 
 <img width="692" height="329" alt="image" src="https://github.com/user-attachments/assets/59d60184-dafb-4beb-b059-99afca424734" />
@@ -191,11 +195,11 @@ When searching by range "expression1 ≤ indexed-field ≤ expression2":
 <img width="916" height="354" alt="image" src="https://github.com/user-attachments/assets/efa244c9-2f6c-4412-894b-3dc90ae847c3" />
 
 ### **Order of columns**
-
+<pre>
 For B-tree, this order is of huge importance:
 - the data inside pages will be sorted by the first field, 
 - then by the second one, and so on.
-
+</pre>
 <img width="750" height="257" alt="image" src="https://github.com/user-attachments/assets/57130a8f-b848-43f0-9bae-2bcd0ca6c934" />
 
 <img width="757" height="260" alt="image" src="https://github.com/user-attachments/assets/04492c84-cc5d-4519-957e-3cd5047085d4" />
@@ -205,16 +209,16 @@ For B-tree, this order is of huge importance:
 ## **Index Only Scan hoạt động với Visibility Map**
 
 ## **HOT update & index**
-
+<pre>
 Nếu update cột không nằm trong bất kỳ index nào, PG có thể làm HOT update (heap-only tuple) 👉 nhanh hơn rất nhiều.
 
 Nếu update cột nằm trong index → phải update index → rất chậm.
 
 => khi thiết kế index phải cân bằng write cost.
-
+</pre>
 
 ## **Multicolumn Index**
-
+<pre>
 Khi tạo Index trên nhiều cột (ví dụ: (col1, col2, col3)), thứ tự của các cột là cực kỳ quan trọng. 
 
 Nguyên tắc ưu tiên Trái sang Phải (Leftmost Prefix Rule) là kiến thức nền tảng của Multicolumn Index trong B-Tree
@@ -245,7 +249,7 @@ Thứ tự index chuẩn:
 - 1️⃣ cột có nhiều giá trị khác nhau (selectivity cao)
 - 2️⃣ cột so sánh bằng (=)
 - 3️⃣ cột so sánh phạm vi (BETWEEN, <, >, >=)
-
+</pre>
 
 # **GIN (Generalized Inverted Index)**
 
